@@ -1,0 +1,6 @@
+
+Local characteristics of point processes
+
+
+Global summary statistics may hide local features of spatial point patterns and their associated marks. This talk explores local characteristics of marked point processes through two related contributions. First, we introduce local inhomogeneous mark-weighted summary statistics that accommodate numerical and functional marks, and we illustrate their use in identifying local departures from random labelling. We then present ongoing work on global and local tests based on quadratic discrepancies derived from mark-weighted K-functions. These allow us to assess departures from specified spatial and marked models and identify individual points contributing to these deviations. Simulation studies and applications illustrate how local analyses enhance global conclusions and provide a more detailed understanding of spatial dependence.
+

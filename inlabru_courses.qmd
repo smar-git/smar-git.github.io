@@ -1,0 +1,19 @@
+---
+title: "_inlabru_ short courses"
+---
+
+
+
+* "Spatio-temporal models with `inlabru`"   9-12 March 2026 Pacific Community (SPC), Noumea (New Caledonia) 
+
+    - [Course web site](https://inlabru-courses.github.io/NewCaledonia2026/)
+    - Co-tutored with Janine Illian
+* "Spatial models in marine science using `INLA` and `inlabru`" 17-21 November 2025 ICES HQ, Copenhagen, Denmark.
+
+    - [Course web site](https://ecol-stats.github.io/inlabru_workshop/copenhagen_ices/docs/)
+    - Co-tutored with Janine Illian
+
+* Geilo Winter Schools in eScience 2023: Computational statistics. January 22-27, 2022 
+* "R-INLA: Bayesian inference for latent Gaussian models", University of Zurich, Swizerland. March 17-18, 2022
+* “BMC4: Spatial analysis of area data”, University of Helsinki, Department of Mathematics and Statistics, November 10-12, 2008
+* “Gaussian Markov Random Fields: An Introduction”, Imperial College, London.  October 2008

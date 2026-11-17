@@ -1,0 +1,811 @@
+---
+title: "Extending Lee–Carter Models with _inlabru_: Spatio-Temporal Applications in Health and Mortality"
+subtitle: ""
+format:
+  revealjs:
+    theme: simple
+    css: styles.css
+    slide-number: c/t
+    footer: "<a href='https://smar-git.github.io/'>🏠 Home</a>"
+    title-slide-attributes:
+      data-background-color: "#00509e"
+editor: source
+  
+
+author:
+  - name: "Sara Martino"
+    id: sm
+    orcid: 0000-0000-0000-0001
+    email: sara.martino@ntnu.no
+    affiliation: 
+      - name: Dept. of Mathematical Science, NTNU
+        city: Trodheim, Norway
+logo: figures/NTNU.png
+execute:
+  echo: true
+# footer: "Your social media handles - anything you want on each slide"
+---
+
+
+# Motivation
+
+
+
+
+## Spatio-Temporal trends in Health and Mortality
+
+- Mortality in Italy across 107 provinces in 2002-2019
+- Cognitive impairment across USA states from 2008-2022
+
+
+How do these phenomena change across age, and how do patterns evolve over space and time?
+
+. . .
+
+::: {style="text-align: center; "}
+What is common?
+:::
+
+
+Both mortality and mental health have strong structure across age, time and space. The interaction between these effects cannot be ignored.
+
+## Spatio-Temporal trends in Health and Mortality
+
+- Mortality in Italy across 107 provinces in 1999-2019
+- Cognitive impairment across USA states from 2008-2022
+
+::: {style="text-align: center; "}
+What is different?
+:::
+
+
+::::::{style="font-size: 32px;"}
+
+
+::::: columns
+::: {.column width="50%"}
+
+**Mortality**
+
+- Registry data
+- Complete and of good quality
+- random variability given the small size of the territorial units.
+
+
+:::
+
+::: {.column width="50%"}
+
+**Cognitive impairment**
+
+- Survey data
+- Necessary to account for complex survey design
+:::
+:::::
+
+::::::
+# The Lee-Carter Model
+
+
+## The Lee–Carter Model {.smaller}
+
+The Lee-Carter model (Lee and Carter, 1992) is a popular forecasting model in demography.
+
+The basic Lee-Carter model in a Poisson setting is:
+$$\begin{aligned}
+Y_{xt} \mid \lambda_{xt} &\sim \text{Poisson}(E_{xt} \lambda_{xt})\\
+\log(\lambda_{xt}) &= \alpha_x + \beta_x \kappa_t + \varepsilon_{xt}
+\end{aligned}$$
+
+Parameters:
+
+- $\alpha_x$ is an [average age profile]{style="color: red"}
+- $\kappa_t$ represents [mortality changes over time]{style="color: red"}
+- $\beta_x$ determines the [age specific change when $\kappa_t$ changes]{style="color: red"}
+- $\varepsilon_{xt}$ adjusts for [overdispersion]{style="color: red"}
+
+## Parameter interpretation - $\alpha_x$ {.smaller}
+
+The basic Lee-Carter model
+$$\log(\lambda_{xt}) = \color{red}{\alpha_x} + \beta_x \kappa_t + \varepsilon_{xt}$$
+
+::::: columns
+::: {.column width="50%"}
+- Average log-mortality at each age
+
+- Captures:
+
+  - high mortality at very young ages\
+  - low mortality in young adults\
+  - increasing mortality at older ages
+
+👉 "what mortality looks like across ages in a typical year"
+:::
+
+::: {.column width="50%"}
+![](figures/alpha_x.png)
+:::
+:::::
+
+## Parameter interpretation - $\kappa_t$ {.smaller}
+
+The basic Lee-Carter model
+$$\log(\lambda_{xt}) = \alpha_x + \beta_x\ \color{red}{\kappa_t} + \varepsilon_{xt}$$
+
+::::: columns
+::: {.column width="50%"}
+- Captures:
+  - overall improvements in mortality\
+  - medical progress\
+  - public health changes
+
+👉 “the overall level of mortality in a given year”
+:::
+
+::: {.column width="50%"}
+![](figures/kappa_t.png)
+:::
+:::::
+
+## Parameter interpretation - $\beta_t$ {.smaller}
+
+The basic Lee-Carter model
+$$\log(\lambda_{xt}) = \alpha_x + \color{red}{\beta_x}\ \kappa_t + \varepsilon_{xt}$$
+
+::::: columns
+::: {.column width="50%"}
+- Measures how each age reacts to changes in $\kappa_t$
+
+- If:
+
+  - $\beta_x$ large → mortality at age $x$ changes a lot\
+  - $\beta_x$ small → little change over time
+
+👉 "which ages benefit most from progress"
+:::
+
+::: {.column width="50%"}
+![](figures/beta_x.png)
+:::
+:::::
+
+## Identifiability Constraints
+
+Model is not unique:
+
+$$\alpha_x + \beta_x \kappa_t = \alpha_x + (c \beta_x)(\kappa_t / c)$$
+
+So we impose constraints:
+
+- $\sum_t \kappa_t = 0$
+- $\sum_x \beta_x = 1$
+
+👉 Ensures unique interpretation of parameters
+
+<!-- ## Lee-Carter: Model extensions -->
+
+<!-- Several adaptions/extensions of the original Lee-Carter model have been proposed: -->
+
+<!-- - Poisson extension (Brouhns et al., 2002) -->
+<!-- - Multivariate formulation (Li & Lee, 2005) -->
+<!-- - Cohort component (Renshaw & Haberman, 2006) -->
+<!-- - Spatial extension (Congdon 2006) -->
+<!-- - Bayesian setting (Czado et al. 2005, Wisniowski et al., 2015) -->
+
+<!-- . . . -->
+
+<!-- It has been used to model: mortality, fertility, migration, $\dots$ -->
+
+<!-- ## The Lee-Carter model -->
+
+<!-- ![](figures/lc_paper.png) -->
+
+## Inference for Lee-Carter Model {.smaller}
+
+The Lee-Carter model has classically been estimated in a frequentist setting using a [singular value decomposition (SVD)]{style="color: blue"}.
+
+The R-packages `demography`, `ilc` or `StoMoMo` can be used to implement the original Lee-Carter model and some of its extensions.
+
+. . .
+
+::: {style="text-align: center; font-size: 60px;"}
+How about Bayesian Inference?
+:::
+
+. . .
+
+Czado et al (2005) proposed to place the Lee-Carter model in a Bayesian framework. Wiśniowski et al. (2015) use MCMC.
+
+. . .
+
+::: {style="text-align: center; font-size: 60px;"}
+How about INLA?
+:::
+
+# A Bayesian formulation of the Lee-Carter Model
+
+## Bayesian version of the Poisson Lee-Carter model {.smaller}
+
+$$\begin{align*}
+Y_{xt} \mid \lambda_{xt} &\sim \text{Poisson}(E_{xt} \lambda_{xt})\
+\log(\lambda_{xt}) &= \alpha_x + \beta_x \kappa_t + \epsilon_{xt}
+\end{align*}$$
+with
+
+- $\alpha_x \mid \tau_\alpha \sim \mathcal{N}(0, \tau_\alpha)$, for $x=1, \ldots, N$.
+- $\beta_x \mid \tau_\beta \sim \mathcal{N}(0, \tau_\beta)$, for $x=1, \ldots, N$, with $\sum_x \beta_x = 1$
+- $\kappa_t = \phi \cdot t  + \kappa^\star_{t}\ $, $\ t=1, \ldots, T$, where ${\kappa}^\star$ follows a RW1($\tau_\kappa$) and $\sum \kappa_t = 0$
+- $\epsilon_t \mid \tau_\epsilon \sim \mathcal{N}(0, \tau_\epsilon)$
+- Priors on $\tau_\alpha$, $\tau_\beta$, $\tau_\kappa$, $\tau_\epsilon$.
+
+## Bayesian version of the Poisson Lee-Carter model {.smaller}
+
+$$\begin{align*}
+Y_{xt} \mid \lambda_{xt} &\sim \text{Poisson}(E_{xt} \lambda_{xt})\
+\log(\lambda_{xt}) &= \alpha_x + \beta_x \kappa_t + \epsilon_{xt}
+\end{align*}$$
+with
+
+- $\alpha_x \mid \tau_\alpha \sim \mathcal{N}(0, \tau_\alpha)$, for $x=1, \ldots, N$.
+- $\beta_x \mid \tau_\beta \sim \mathcal{N}(0, \tau_\beta)$, for $x=1, \ldots, N$, with $\sum_x \beta_x = 1$
+- [$\kappa_t = \phi \cdot t  + \kappa^\star_{t}\ $]{style="color: red"}, 
+$\ t=1, \ldots, T\ $, where ${\kappa}^\star$ follows a RW1($\tau_\kappa$) and $\sum \kappa_t = 0$
+- $\epsilon_t \mid \tau_\epsilon \sim \mathcal{N}(0, \tau_\epsilon)$
+- Priors on $\tau_\alpha$, $\tau_\beta$, $\tau_\kappa$, $\tau_\epsilon$.
+
+Note: This is important if you want to do prediction ahead in time!
+
+## Bayesian version of the Poisson Lee-Carter model {.smaller}
+
+$$\begin{align*}
+Y_{xt} \mid \lambda_{xt} &\sim \text{Poisson}(E_{xt} \lambda_{xt})\
+\log(\lambda_{xt}) &= \alpha_x + \beta_x \kappa_t + \epsilon_{xt}
+\end{align*}$$
+with
+
+- $\alpha_x \mid \tau_\alpha \sim \mathcal{N}(0, \tau_\alpha)$, for $x=1, \ldots, N$.
+- $\beta_x \mid \tau_\beta \sim \mathcal{N}(0, \tau_\beta)$, for $x=1, \ldots, N$, with $\sum_x \beta_x = 1$
+- $\kappa_t = \phi \cdot t  + \kappa^\star_{t}\ $, $\ t=1, \ldots, T$, where ${\kappa}^\star$ follows a RW1($\tau_\kappa$) and $\sum \kappa_t = 0$
+- $\epsilon_t \mid \tau_\epsilon \sim \mathcal{N}(0, \tau_\epsilon)$
+- Priors on $\tau_\alpha$, $\tau_\beta$, $\tau_\kappa$, $\tau_\epsilon$.
+
+::: {style="text-align: center; font-size: 58px; color: red"}
+Does this model fit the INLA framework?
+:::
+
+
+
+## Is the Lee-Carter model suitable to INLA? { style="white-space: nowrap;"}
+
+::::{style="font-size: 28px"}
+
+The model is:
+$$
+\begin{align*}
+  Y_{xt} \mid \lambda_{xt} &\sim \text{Poisson}(E_{xt} \lambda_{xt})\\
+        \log(\lambda_{xt}) & = \eta_{xt} = \alpha_x + \beta_x \kappa_t + \epsilon_{xt}
+\end{align*}
+$$
+
+
+
+
+So we have:
+
+::: incremental
+- $\mathbf{\theta} = (\tau_{\alpha},\tau_{\beta},\tau_{\kappa},\tau_{\epsilon})$ Precision parameters with non  Gaussian prior
+- $\mathbf{u} = ( \mathbf{\alpha},  \mathbf{\beta},  \mathbf{\kappa},  \mathbf{\epsilon})\sim\mathcal{N}(0, \mathbf{Q}( \mathbf{\theta}))$
+- Likelihood: We do have conditional independence given $\eta(\mathbf{u})$
+- $\eta_{i}( \mathbf{u}) = \alpha_{x_i} + \beta_{x_i} \kappa_{t_i} + \epsilon_{(xt)_{i}}$ [This is NOT a linear relationship!]{style="color: red"}
+:::
+
+::::
+
+. . .
+
+The model fits *almost*..but not quite!
+
+# `inlabru`
+
+The scottish version of INLA
+
+::::: columns
+::: {.column width="60%"}
+![](figures/irnbru.png){width="300"}
+:::
+
+::: {.column width="40%"}
+![](figures/cow.png){width="400"}
+:::
+:::::
+
+## What is `inlabru`?
+
+`inlabru` is a high-level interface to R-INLA.
+Mainly designed by Finn Lindgrenn
+
+. . .
+
+:::{style="font-size: 28px"}
+
+- Designed especially for: spatial and spatio-temporal models, point process models
+
+- Simplifies:
+
+  - model specification
+  - spatial integration
+  - mesh handling
+  - prediction workflows 😃
+
+- Works seamlessly with spatial objects (`sf`, meshes, geometries)
+:::
+
+. . .
+
+`inlabru` and R-INLA run the exact same computations!
+
+. . .
+
+..but  `inlabru` is easier (specially for spatial models!)
+
+
+## `inlabru` and `R-INLA`
+
+Fitting a simple point process
+
+::::: columns
+::: {.column width="50%"}
+`R_INLA` implementation
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+
+# Define the dual mesh
+dmesh <- book.mesh.dual(mesh)
+
+w <- sapply(1:length(dmesh), function(i) {
+  if (gIntersects(dmesh[i, ], domainSP))
+    return(gArea(gIntersection(dmesh[i, ], domainSP)))
+  else return(0)
+})
+
+# augment data and compute weights
+y.pp <- rep(0:1, c(nv, n))
+e.pp <- c(w, rep(0, n)) 
+
+# define projection matrix and stack
+imat <- Diagonal(nv, rep(1, nv))
+lmat <- inla.spde.make.A(mesh, xy)
+A.pp <- rbind(imat, lmat)
+stk.pp <- inla.stack(
+  data = list(y = y.pp, e = e.pp), 
+  A = list(1, A.pp),
+  effects = list(list(b0 = rep(1, nv + n)), 
+                 list(i = 1:nv)),
+  tag = 'pp')
+
+# run the inla function
+pp.res <- inla(
+  y ~ 0 + b0 + f(i, model = spde), 
+  family = 'poisson', 
+  data = inla.stack.data(stk.pp), 
+  control.predictor = list(A = inla.stack.A(stk.pp)), 
+  E = inla.stack.data(stk.pp)$e)
+
+
+```
+:::
+::: {.column width="50%"}
+
+`inlabru` implementation
+
+```{r}
+#| echo: TRUE
+#| eval: FALSE
+#| 
+cmp <- geometry ~
+  mySmooth(geometry, model = matern) +
+  Intercept(1)
+
+fit <- lgcp(
+  cmp,
+  data = nests,
+  samplers = boundary,
+  domain = list(geometry = mesh)
+)
+```
+:::
+:::
+
+. . .
+
+But what has this to do with the Lee Carter model?
+
+## Extending INLA to non-linear predictors{.smaller}
+
+::: {.smaller}
+
+In addition to being a wrapper around R-INLA, inlabru extends the scope of INLA to models with non-linear predictors $\tilde{\eta}(\mathbf{u})$.
+
+:::
+
+. . .
+
+:::: columns
+
+::: {.column width="70%"}
+
+::: {.smaller}
+
+💡 **The idea** 💡 
+
+- Linearize $\tilde{\eta}(\mathbf{u})$ using a first-order Taylor expansion around $\mathbf{u}_0$:
+
+$$
+\tilde{\eta}(\mathbf{u}) \approx \tilde{\eta}(\mathbf{u}_0) + f_{\text{linear}}(\mathbf{u}) = \bar{\eta}(\mathbf{u})
+$$
+
+- Run INLA for the linearized problem  
+- Iterate until convergence  
+    - $\tilde{\eta}(\mathbf{u}_0))$ close enough to $\bar{\eta}(\mathbf{u_0})$
+
+:::
+
+:::
+
+::: {.column width="30%"}
+
+::: {.callout-note .smaller}
+**Note**
+
+For details:  
+[https://arxiv.org/abs/2407.00791v1](https://arxiv.org/abs/2407.00791v1)
+
+:::
+
+:::
+
+::::
+
+## Extending INLA to non-linear predictors
+
+- The linearization is an approximation on top of the "usual" INLA approximation
+- Accuracy will depend on the nature of the non-linearity around $\mathbf{u}_0$ and the choice of convergence criteria.
+- Greater care than usual is needed for the choice of priors.
+
+
+
+# Cognitive impairment across USA
+
+::: {.footer}
+*with A. Riebler, M. Farina, A. Zajacova*
+:::
+
+## Motivation
+
+![](figures/flyer.png)
+
+## Motivation{.smaller}
+
+::::: columns
+::: {.column width="60%"}
+
+- Cognitive impairment is very costly for society!
+- Trends for cognitive health in the US are mixed
+
+    - Declining age-standardized dementia rates with greatest decreases in the U.S. South.
+    - Greater risk of cognitive impairment in the U.S. South
+    - Potential worsening of cognitive functioning among younger midlife adults.
+
+- Little is know about state-specific differences
+:::
+::: {.column width="40%"}
+![](figures/mental.png)
+:::
+:::::
+## Research questions
+
+- What are the state-level trends in cognitive dysfunction by age from 2008 to 2022?
+
+- Did this differ by those with and without a 4-year college degree (Bachelor's)?
+
+
+
+## Data{.smaller}
+
+- American Community Survey (ACS) data from 2008 to 2022.
+- Sample size from 1.3 to 2.3 million persons
+- **Response** - Self-reported cognitive dysfunction
+
+    - "_Because of a physical, mental, or emotional condition, do you have difficulty concentrating, remembering, or making decisions?_”
+
+- **Measures**
+
+   - Age: 25-85 with 5-year age bands
+   - Education: completed a bachelor's (BA+) degree or not (no BA)
+   - State of residence 
+
+
+## American Community Survey{.smaller} 
+
+- Continuous nationwide survey conducted by the U.S. Census Bureau
+- Stratified random sample of U.S. households
+    
+
+- Collects demographic, social, economic, and housing data
+- Data gathered monthly via mail, phone, and in-person interviews
+- Samples about 3.5 million addresses each year
+- Survey weights are attached to each observation
+
+![](figures/acs.png)
+
+## Accounting for complex survey design{.smaller}
+
+A three steps approach
+
+1. Compute the Fay-Harriot (FH) estimate of prevalence for each _state, age-class, year and education level_
+
+    - $\hat{p}_{i} = \frac{\sum_i w_iy_i}{\sum_i w_i}$,  include design weights (representative for the whole population)
+    - Has an estimated variance $\text{Var}(\hat{p}_i)$
+     
+    - not smoothed in space and time
+  
+2. Transform prevalence and se to get Gaussian data
+$$
+y_i = \text{logit}(\hat{p}_i)\sim\mathcal{N}(\eta_i, \text{Var}(\hat{p}_i))
+$$
+
+## The model
+
+We model "College" and "No College" separately.
+
+$$
+\eta_{xts} = \mu + \alpha_x + \beta_x\kappa_{t} +\omega_s
+$$
+
+where
+
+
+* $\alpha_x$ is a age effect   (IID) 
+* $\beta_x$ is a age effect  (IID) 
+* $\kappa_t$ is a time effect, modeled as a RW1 with drift
+* $\omega_s$ is a state specific intercept
+
+## Results
+::::: columns
+::: {.column width="50%"}
+Intercept 
+
+![](figures/acs/inter.png){fig-cap="Elephant" width="500"}
+:::
+::: {.column width="50%"}
+
+Age profile 
+
+![](figures/acs/alpha.png){fig-cap="Elephant" width="500"}
+:::
+:::::
+
+## Results
+::::: columns
+::: {.column width="50%"}
+Time trend 
+
+![](figures/acs/kappa.png){ width="500"}
+:::
+::: {.column width="50%"}
+
+Age multiplier 
+
+![](figures/acs/beta.png){ width="500"}
+:::
+:::::
+
+
+
+## Results
+
+State specific intercept
+
+![](figures/acs/space.png)
+
+
+
+
+## The way forward
+
+- Include state specific trend
+- Some of the estimated variances pf the FH estimator are zero...
+
+# Mortality in Italy
+
+::: {.footer}
+*Fiori, Riebler, Martino (2026) Geographical Inequalities in Mortality by Age and Gender in Italy, 2002–2019: Insights from a Spatial Extension of the Lee-Carter Model - Spatial Demography*
+:::
+
+
+
+## Italy as a case-study of mortality trends{.smaller}
+
+:::::: columns
+::: {.column width="70%"}
+
+1. Some of the lowest mortality levels in Europe: life expectancy of 83.4 in 2023.
+2. Marked [ geographical differences]{.alert}, reflecting inequalities in wealth, educational level and employment opportunities.
+3. Slowdown of mortality improvements since 2010.
+
+-----
+
+
+Documented  gendered geography of mortality in the second half of the 20th century –  surprisingly little attention to the geography of mortality in the 21st century!
+:::
+::: {.column width="30%"}
+
+![](figures/nonna.jpeg)
+
+:::
+:::::: 
+
+## Data
+
+ISTAT series of  deaths and population counts:
+
+:::::: columns
+::: {.column width="50%"}
+
+- by single year of age
+- separately by gender
+- for each of the 107 Provinces
+- for the period 1999-2019.
+
+
+:::
+
+:::: {.column width="50%"}
+
+![](figures/example_italy.png){fig-align="center" width="100%"}
+
+::::
+
+::::::
+
+
+Good quality registers data – subject to random variability given the small size of the territorial units.
+
+
+## Research questions
+
+The study contributes to understandings of geographical inequalities in mortality in the 21st century by asking:
+
+1. <span class="fragment highlight-current-red" data-fragment-index="1">How has gender- and age-specific mortality evolved over the last two decades?</span>
+
+2. <span class="fragment highlight-current-red" data-fragment-index="1">How did mortality by age and gender vary at the provincial level?</span>
+
+3. <span class="fragment highlight-current-red" data-fragment-index="2">And have geographical inequalities widened during the slowdown of survival improvement of the 2010s?</span>  
+
+<span class="fragment fade-in" data-fragment-index="1">**Model 1**</span>  
+
+<span class="fragment fade-in" data-fragment-index="2">**Model 2**</span>
+
+
+## Model 1 {.smaller}
+
+We model males and females separately.
+
+We assume the counts to be Poisson distributed
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \underbrace{\alpha_x + \beta_x\kappa_t + \epsilon_{xts}}_{1} + \underbrace{\omega_{sg_x}}_{2} 
+$$
+
+1. Traditional Lee-Carter model
+
+2. Spatial effect: allowed to vary for 10 different age classe
+
+
+  - BYM2 model for each age class (`replicate` feature)
+
+
+## Model 2{.smaller}
+
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \alpha_x + \beta_x\kappa_t + \omega_{s g_x p_t}+ \epsilon_{xts}
+$$
+  with 
+  
+$$
+p_t = \left\{
+\begin{aligned}
+1 & \text{ for years 2002-2010}\\
+2 & \text{ for years 2011-2019}\\
+\end{aligned}
+\right.
+$$
+This helps to capture different spatial trends in the two time periods.
+
+## <span style="font-size:0.55em;"> 1. How has gender- and age-specific mortality evolved over the last two decades? </span>
+
+
+
+
+::: { layout-ncol=2}
+
+![Time effect](figures/Time_effect_fig1.png)
+
+![Age-specific multiplication factor ](figures/Age_effect_fig2.png)
+:::
+
+::: {.notes}
+
+
+The graph on the left shows the estimated temporal trend. 
+Mortality rates have been decreasing over time for both genders, but at a faster pace for men than for women. 
+Against the overall declining pattern, we observe some evidence of a slowdown in the decline of mortality, particularly after 2012. 
+
+
+The graph on the right shows the estimated age-effect.
+The reduction of mortality rates has been more pronounced for younger age-classes than it is for individuals in their sixties and seventies. 
+:::
+
+
+## <span style="font-size:0.55em;"> 2. How does mortality by age and gender vary at the provincial level? </span>
+
+![](figures/spatial_effect_model1.png)
+
+::: {.notes}
+
+The maps above show the estimates of mean mortality rates by age class, gender.
+Provinces in blu indicate lower  than average mortality rates, and provinces in red indicate higher than average moratlity rates.
+
+For both gender we observe a marked North/South divide for child mortality.
+
+There is also evidence of geographical variation in mortality rates between age 30 and 80. for both gender.
+For women the disadvantage is mainly concentrated in the southern provinces of Campania Calabria and Sicilia, while for men it extends to the centre south.
+
+After age 80, we observe comparatively (compared to younger ages) less variability across provinces for both gender – although we should highlight the existence of a Southern disadvantage for women but not for men.
+:::
+
+## <span style="font-size:0.5em;">{.tight-slide}
+3. And have geographical inequalities widened during the slowdown of survival improvement of the 2010s?
+</span>
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figures/Figure5a_male.png){width="135%"}
+:::
+
+::: {.column width="50%"}
+![](figures/Figure5b_male.png){width="135%"}
+:::
+::::
+
+::: aside
+Results for males.
+:::
+
+
+## Take home message
+
+- varying geographical patterns depending on the combinations of age and gender considered 
+- geographical variability higher among younger adult men and among older adult women, suggesting the influence of age- and sex-specific, context-dependent, risk factors.
+- 
+
+- widening of geographical inequalities between the first and second period
+
+
+# Conclusion
+
+- Lee–Carter models provide a powerful framework to describe age-specific temporal dynamics.  Many modern applications require extensions to account for spatial structure and complex data sources.
+
+- `inlabru` extends the INLA framework to non-linear predictors, making it possible to easily fit Bayesian  Lee–Carter models.
+
+- Spatial extensions help uncover evolving local inequalities and changing regional patterns over time.
+

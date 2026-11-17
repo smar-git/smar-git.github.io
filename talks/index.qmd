@@ -2,8 +2,14 @@
 title: "Talks"
 ---
 
-# Talks
 
 ## 2026
 
-- [My First Talk](2026-my-first-talk/)
+- Valencia (Spain), *3º Edition Workshop on Hierarchical Bayesian Spatio-Temporal Modelling*  5-6/05/2026 [Extending Lee–Carter Models with inlabru: Spatio-Temporal Applications in Health and Mortality](2026/2026_Valencia_workshop/) 
+- Valencia (Spain), *Department Seminar*,  20/01/2026 [A Spatial Tale of Two Dolphin Species and Many Data Sources](2026/2026_Valencia_January/) 
+- Zaragoza (Spain), *12th International Conference on Spatio-Temporal Modelling*,  9/06/2026 [Health Inequalities across Europe: small-area insights from the Euroepan Social Survey](2026/2026_Zaragoza/) 
+
+## 2025
+
+- Glasgow (Scotland), *INLA: past, present, and future* 21-23 May 2025, [20 Years of INLA](2025/Glasgow/)
+- Rome (Italy), *GRASPA 2025 Conference* 5-17 September 2025, [Bayesian analysis of spatio-temporal patterns of mortality in Italy using the Lee-Carter model](2025/GRASPA/)

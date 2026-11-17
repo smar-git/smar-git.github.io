@@ -1,0 +1,38 @@
+---
+title: "Your Presentation Title"
+subtitle: "Subtitle"
+author: "Your Name"
+date: today
+format:
+  revealjs:
+    theme: default
+    slide-number: true
+    incremental: true
+    transition: fade
+    css: custom.scss
+    footer: "NTNU"
+    logo: logo/ntnu-logo.png
+    chalkboard: false
+    toc: false
+    width: 1600
+    height: 900
+execute:
+  echo: false
+---
+
+
+# Introduction
+
+## Motivation
+
+- First important point
+- Second important point
+- Third important point
+
+# Example Slide
+
+## A Typical Slide
+
+- Use bullet points to structure content
+- Keep slides visually clean
+- Avoid excessive text

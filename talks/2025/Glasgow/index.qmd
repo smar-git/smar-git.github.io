@@ -1,0 +1,1088 @@
+---
+title: "20 Years of INLA"
+from: markdown+emoji
+subtitle: "INLA: past, present, and future Workshop, Glasgow" 
+format: 
+   metropolis-beamer-revealjs:
+    logo:  images/logo_white.png
+    theme: style.scss
+header-logo: images/logo_white.png
+slide-number: "c/t"
+title-slide-attributes:
+#    data-background-image: images/trondheim3.png
+    data-background-size: cover
+    data-background-opacity: "0.55"
+author:
+  - name: Sara Martino
+    #orcid: 0000-0002-6879-4412
+    email: sara.martino@ntnu.no
+    affiliations: Dept. of Mathematical Science, NTNU
+date: May 22, 2025
+bibliography: references.bib
+embed-resources: true
+editor: 
+  markdown: 
+    wrap: 72
+nocite: |
+  @INLA_paper
+---
+
+<!-- ##  {background-image="research_group.png" background-size="1000px"} -->
+
+<!-- ##  {background-video="background_video.mp4" background-video-loop="true"} -->
+
+<!-- ::: {.blockquote style="color: #FFFFFF; background-color:rgb(38, 38, 38,0.8); font-size: 1.25em; padding: 20px; border-radius: 5px;"} -->
+
+<!-- > "*An understanding of the natural world, and what's in it as a source of not only great curiosity but great fulfilment.*" -->
+
+<!-- > -->
+
+<!-- > Sir. David Attenborough -->
+
+<!-- ::: -->
+
+<!-- ## Monitoring species distributions {background-video="city_plan.mp4" background-video-loop="false"} -->
+
+<!-- > Imagine planning a city without knowing where people live. This is exactly what we risk doing in conservation if we don't accurately map where species exist---and why. -->
+
+## The starting point... {.smaller}
+
+![](images/book.jpeg){fig-align="center" width="80%" height="50%"}
+
+## The GMRF book {.smaller}
+
+:::::: columns
+:::: {.column width="60%"}
+-   Properties of GMRF
+-   Numerical Algorithms and simulation
+-   Intrinsic GMRF
+-   Hierarchical GMRF and MCMC
+
+> Statistical inference in hierarchical models, however, can typically
+> *only* be done using simulation, in particular through Markov chain
+> Monte Carlo (MCMC) methods. \[...\] We emphasize the concept of
+> *blocking*, i.e., updating all or nearly all of the parameters
+> jointly, which we believe to be perhaps the only way to overcome
+> problems with convergence and mixing of ordinary MCMC algorithms.
+
+::: {style="font-size: 0.6em"}
+From [@rue2005gaussian]
+:::
+::::
+
+::: {.column width="40%"}
+![](images/GMRFbook.png){fig-align="center" width="100%" height="100%"}
+:::
+::::::
+
+## Hierarchical GMRF {.smaller auto-animate="true"}
+
+-   $\mathbf{y}|\mathbf{x},\theta$, Observation model (likelihood)
+-   $\mathbf{x}|\theta$, Gaussian random field
+-   $\theta$ Hyperparameters
+
+## Hierarchical GMRF {.smaller auto-animate="true"}
+
+-   $\mathbf{y}|\mathbf{x},\theta$, Observation model (likelihood)
+-   $\mathbf{x}|\theta$, Gaussian random field
+-   $\theta$ Hyperparameters
+
+### Extra requirements
+
+1.  The latent field $\mathbf{x}$ is a GMRF $$
+     \pi(\mathbf{x}|\theta)\propto\exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x}\right\}
+     $$
+
+    -   The precision matrix $\mathbf{Q}$ is sparse.
+
+## Hierarchical GMRF {.smaller auto-animate="true"}
+
+-   $\mathbf{y}|\mathbf{x},\theta$, Observation model (likelihood)
+-   $\mathbf{x}|\theta$, Gaussian random field
+-   $\theta$ Hyperparameters
+
+### Extra requirements
+
+1.  The latent field $x$ is a GMRF
+    $\pi(\mathbf{x}|\theta)\propto\exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x}\right\}$
+
+2.  We can factorize the likelihood as:
+    $\pi(\mathbf{y}|\mathbf{x},\theta) = \prod_i\pi(y_i|\eta_i,\theta)$
+
+    -   Data are conditional independent give $\mathbf{x}$ and $\theta$
+    -   Each data point depends on only 1 element of the latent field:
+        the *predictor* $\eta_i$
+    -   $\eta$ is a *linear* combination of other elements of
+        $\mathbf{x}$: $\eta = \mathbf{A}^T\mathbf{x}$
+
+## Hierarchical GMRF {.smaller auto-animate="true"}
+
+-   $\mathbf{y}|\mathbf{x},\theta$, Observation model (likelihood)
+-   $\mathbf{x}|\theta$, Gaussian random field
+-   $\theta$ Hyperparameters
+
+### Extra requirements
+
+1.  The latent field $x$ is a GMRF
+    $\pi(\mathbf{x}|\theta)\propto\exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x}\right\}$
+
+2.  We can factorize the likelihood as:
+    $\pi(\mathbf{y}|\mathbf{x},\theta) = \prod_i\pi(y_i|\eta_i,\theta)$
+
+3.  The vector of hyperparameters $\theta$ is low dimensional.
+
+## One example {.smaller auto-animate="true"}
+
+A simple linear model:
+
+::::: {.columns style="display: flex !important; height: 30%;"}
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+y_i|\eta_i,\sigma^2 & \sim \mathcal{N}(\eta_i,\sigma^2)\\
+\eta_i & = \beta_0 + \beta_1 u_i 
+\end{aligned}
+:::
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+\beta_0,\beta_1 & \sim \mathcal{N}(0,\tau^{-1}_{\beta})\\
+\sigma^2 & \sim \pi(\sigma^2)
+\end{aligned}
+:::
+:::::
+
+-   What is the latent field?
+-   What are the hyperparameters?
+
+## One example {.smaller auto-animate="true"}
+
+A simple linear model:
+
+::::: {.columns style="display: flex !important; height: 30%;"}
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+y_i|\eta_i,\sigma^2 & \sim \mathcal{N}(\eta_i,\sigma^2)\\
+\eta_i & = \beta_0 + \beta_1 u_i + \color{red}{\epsilon_i}\\
+\color{red}{\epsilon_i} & \color{red}{\sim\mathcal{N}(0,\tau^{-1}_{\epsilon})} \qquad \color{red}{\text{large, fixed  }\tau_{\epsilon}}
+\end{aligned}
+:::
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+\beta_0,\beta_1 & \sim \mathcal{N}(0,\tau^{-1}_{\beta})\\
+\sigma^2 & \sim \pi(\sigma^2)
+\end{aligned}
+:::
+:::::
+
+::::: columns
+::: {.column width="50%"}
+-   What is the latent field? $$
+     \mathbf{x} = \{\eta_1, \dots, \eta_n, \beta_0, \beta_1\}
+     $$
+:::
+
+::: {.column width="50%"}
+:::
+:::::
+
+## One example {.smaller auto-animate="true"}
+
+A simple linear model:
+
+::::: {.columns style="display: flex !important; height: 30%;"}
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+y_i|\eta_i,\sigma^2 & \sim \mathcal{N}(\eta_i,\sigma^2)\\
+\eta_i & = \beta_0 + \beta_1 u_i + \color{red}{\epsilon_i}\\
+\color{red}{\epsilon_i} & \color{red}{\sim\mathcal{N}(0,\tau^{-1}_{\epsilon})} \qquad \color{red}{\text{large, fixed  }\tau_{\epsilon}}
+\end{aligned}
+:::
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+\beta_0,\beta_1 & \sim \mathcal{N}(0,\tau^{-1}_{\beta})\\
+\sigma^2 & \sim \pi(\sigma^2)
+\end{aligned}
+:::
+:::::
+
+::::: columns
+::: {.column width="50%"}
+-   What is the latent field? $$
+     \mathbf{x} = \{\eta_1, \dots, \eta_n, \beta_0, \beta_1\}
+     $$ $$
+     \mathbf{x}\sim\mathcal{N}(0,\mathbf{Q})
+     $$
+:::
+
+::: {.column width="50%"}
+```{r, echo = F, eval = T}
+library(BAS)
+library(tidyverse)
+
+Q = matrix(0, 102, 102)
+diag(Q) = 1
+Q[,c(101,102)] = 1
+Q[c(101,102),] =1
+Q <- apply(Q, 2, rev)
+Q = t(Q)
+Q.df <- reshape2::melt(Q, c("x", "y"), value.name = "z")
+Qplot = ggplot(data=Q.df,aes(x=x,y=y,fill=factor(z)))+
+  geom_tile() + theme_void() + theme(legend.position = "none") +
+  scale_fill_manual(values = c('grey90', 'black' )) + 
+  coord_equal()
+Qplot
+
+```
+:::
+:::::
+
+## One example {.smaller auto-animate="true"}
+
+A simple linear model:
+
+::::: {.columns style="display: flex !important; height: 30%;"}
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+y_i|\eta_i,\sigma^2 & \sim \mathcal{N}(\eta_i,\sigma^2)\\
+\eta_i & = \beta_0 + \beta_1 u_i + {\epsilon_i}\\
+{\epsilon_i} & {\sim\mathcal{N}(0,\tau^{-1}_{\epsilon})} \qquad {\text{large, fixed  }\tau_{\epsilon}}
+\end{aligned}
+:::
+
+::: {.column width="50%" style="display: flex; justify-content: center; align-items: center;"}
+\begin{aligned}
+\beta_0,\beta_1 & \sim \mathcal{N}(0,\tau^{-1}_{\beta})\\
+\sigma^2 & \sim \pi(\sigma^2)
+\end{aligned}
+:::
+:::::
+
+::::: columns
+::: {.column width="50%"}
+-   What is the latent field? $$
+     \mathbf{x} = \{\eta_1, \dots, \eta_n, \beta_0, \beta_1\}
+     $$ $$
+     \mathbf{x}\sim\mathcal{N}(0,\mathbf{Q})
+     $$
+-   What are the hyperparameters? $$
+    \theta = \{\sigma^2\}
+    $$
+:::
+
+::: {.column width="50%"}
+```{r, echo = F, eval = T}
+library(BAS)
+library(tidyverse)
+
+Q = matrix(0, 102, 102)
+diag(Q) = 1
+Q[,c(101,102)] = 1
+Q[c(101,102),] =1
+Q <- apply(Q, 2, rev)
+Q = t(Q)
+Q.df <- reshape2::melt(Q, c("x", "y"), value.name = "z")
+Qplot = ggplot(data=Q.df,aes(x=x,y=y,fill=factor(z)))+
+  geom_tile() + theme_void() + theme(legend.position = "none") +
+  scale_fill_manual(values = c('grey90', 'black' )) + 
+  coord_equal()
+Qplot
+
+```
+:::
+:::::
+
+## Inference
+
+**Main Inferential Goal**:
+
+\begin{aligned}
+\overbrace{\pi(\mathbf{x}, {\theta}\mid\mathbf{y})}^{{\text{Posterior}}} &\propto \overbrace{\pi({\theta}) \pi(\mathbf{x}\mid{\theta})}^{{\text{Prior}}} \overbrace{\prod_{i}\pi(y_i \mid \eta_i, {\theta})}^{{\text{Likelihood}}}
+\end{aligned}
+
+::: incremental
+-   The posterior distribution is, in general, not available in closed
+    form...
+-   ..what to do then?
+-   20 years ago MCMC was practically the only answer.
+:::
+
+## MCMC algorithm {.smaller}
+
+::::: columns
+::: {.column width="45%"}
+-   Start somewhere (pick an initial guess).
+
+-   Propose a move (randomly pick a new guess).
+
+-   Decide to accept or reject the new guess based on how likely it is.
+
+-   Repeat the process many times.
+
+This builds a “chain” of guesses that can be used for inference.
+:::
+
+::: {.column width="55%"}
+```{r, echo = F, }
+knitr::include_graphics('images/full.gif')
+```
+:::
+:::::
+
+::: {.fragment style="font-size: 1em"}
+Because of the dependence structure in the model, single site update can
+be very slow.
+:::
+
+## Blocking strategy for latent GMRF {.smaller}
+
+\begin{aligned}
+\overbrace{\pi(\mathbf{x}, {\theta}\mid\mathbf{y})}^{{\text{Posterior}}} &\propto \overbrace{\pi({\theta}) \pi(\mathbf{x}\mid{\theta})}^{{\text{Prior}}} \overbrace{\prod_{i}\pi(y_i \mid \eta_i, {\theta})}^{{\text{Likelihood}}}
+\end{aligned}
+
+::: {.fragment style="font-size: 1.5em;"}
+Algorithm:
+
+-   Propose $\theta^{\prime}\sim q_1(\theta^{\prime}|\theta)$
+-   Propose
+    $\mathbf{x}^{\prime}\sim q_2(\mathbf{x}|\theta^{\prime},\mathbf{y})$
+-   Accept or reject $(\theta^{\prime}, \mathbf{x}^{\prime})$ *jointly*
+:::
+
+## Single-site vs Block Update
+
+::::: columns
+::: {.column width="50%"}
+Single-site Update
+
+```{r, echo =F}
+knitr::include_graphics('images/single_site.gif')
+```
+:::
+
+::: {.column width="50%"}
+Block Update
+
+```{r, echo = F, }
+knitr::include_graphics('images/block_update.gif')
+```
+:::
+:::::
+
+## The GMRF Approximation {.smaller auto-animate="true"}
+
+For latent GMRF one can build a proposal for
+$\mathbf{x}|\theta, \mathbf{y}$ using the GMRF approximation...
+
+which you know as it a fundamental part of INLA! :smiley:
+
+$$
+\begin{aligned}
+\pi(\mathbf{x}\mid {\theta},\mathbf{y}) & \propto \pi(\mathbf{x}\mid {\theta}) \pi(\mathbf{y}|\mathbf{x},\theta) \\
+& \propto \exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x} + \sum \log \pi(y_i|\eta_i,\theta)\right\}\\
+\end{aligned}
+$$
+
+## The GMRF Approximation {.smaller auto-animate="true"}
+
+$$
+\begin{aligned}
+\pi(\mathbf{x}\mid {\theta},\mathbf{y}) & \propto \pi(\mathbf{x}\mid {\theta}) \pi(\mathbf{y}|\mathbf{x},\theta) \\
+& \propto \exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x} + \sum \log \pi(y_i|\eta_i,\theta)\right\}\\
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+& \approx \exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x} + \sum (b_i\eta_i - \frac{1}{2}c_i\eta_i^2)\right\}
+\end{aligned}
+$$
+
+Recall $$
+\begin{aligned}
+        f(x) \approx f(x_0) + f'(x_0)(x-x_0)+ \frac{1}{2} f''(x_0)(x-x_0)^2
+        = a+ bx - \frac{1}{2}cx^2
+\end{aligned}
+$$ with
+
+$$
+\begin{aligned}
+b &=f'(x_0) - f''(x_0)x_0\\
+c &= -f''(x_0)
+\end{aligned}
+$$.
+
+## The GMRF Approximation {.smaller auto-animate="true"}
+
+$$
+\begin{aligned}
+\pi(\mathbf{x}\mid {\theta},\mathbf{y}) & \propto \pi(\mathbf{x}\mid {\theta}) \pi(\mathbf{y}|\mathbf{x},\theta) \\
+& \propto \exp\left\{-\frac{1}{2}\mathbf{x}^T\mathbf{Q}\mathbf{x} + \sum \log \pi(y_i|\eta_i,\theta)\right\}\\
+& = \exp \left\{ -\frac{1}{2} \mathbf{x}^T\tilde{\mathbf{Q}}  \mathbf{x} + \tilde{\mathbf{b}}\mathbf{x}\right\}
+\end{aligned}
+$$ Which means that we approximate
+$\pi(\mathbf{x}\mid {\theta},\mathbf{y})$ with
+
+$$
+\mathcal{N}(\tilde{\mathbf{Q}}^{-1}\tilde{\mathbf{b}},\tilde{\mathbf{Q}}^{-1})\  \text{ with   }\ \tilde{\mathbf{Q}} = \mathbf{Q} +\begin{bmatrix}
+\text{diag}(\mathbf{c}) & 0\\
+0& 0
+\end{bmatrix}\qquad \tilde{\mathbf{b}} = [\mathbf{b}\ 0]^T
+$$
+
+. . .
+
+::: {.r-stack .larger style="font-size: 1.5em;"}
+**Q**: Why do we want $\mathbf{\eta}$ to be part of the $\mathbf{x}$
+vector?
+:::
+
+ - It creates a general structure equal for all models
+ - It allows to easily do inference for $\eta$
+ 
+## The GMFR approximation - One dimensional example {.smaller}
+
+::::: columns
+::: {.column width="40%"}
+Assume $$
+\begin{aligned}
+  y|\lambda \sim\text{Poisson}(\lambda)  & \text{ Likelihood}\\
+  \eta = \log(\lambda)  & \text{ Predictor}\\
+  \mathbf{x}  = \eta & \text{ Latent field }\\
+  x\sim\mathcal{N}(0,1) & \text{ Latent Model}
+\end{aligned}
+$$ we have that
+
+$$
+\begin{aligned}
+  \pi(x|y) & \propto\pi(y|x)\pi(x)\\
+  & \propto\exp\{ -\frac{1}{2}x^2+
+  \underbrace{xy-\exp(x)}_{\text{non-gaussian part}}
+  \}
+\end{aligned}
+$$
+:::
+
+::: {.column width="60%"}
+```{r}
+source("Code/GMRF_approx.R")
+library(patchwork)
+
+df = data.frame(x = xi,
+                  true = fc(xi, y, eta,delta)/nominator,
+                  app1  = NA,
+                  app2 = NA,
+                  app3 = NA,
+                  app4 = NA
+                  )
+mode =  xi[which.max(fc(xi, y, eta,delta)/nominator)]
+xi_0 = c(0,0.5,1.5, mode)
+
+exp.points = data.frame(mode =  rep(mode,4),
+                          exp.point = xi_0)
+
+for(i in 1:4)
+  {
+    gmrf <- GMRF_approx(xi, xi_0[i], y, eta, delta)
+    df[,i+2] = dnorm(xi, gmrf$b/gmrf$c, sqrt(1/gmrf$c))
+  }
+
+p1 = ggplot() + geom_line(data  = df, aes(x,true))  +
+   geom_line(data = df, aes(x, app1), color = "red") +
+   xlab("") + ylab("") + ggtitle(paste("Expansion around", xi_0[1])) +
+  geom_point(aes(x=exp.points[1,1], y=0), size = 2) +
+   geom_point(aes(x=exp.points[1,2], y=0), color = "red", size = 2)
+p2 = ggplot() + geom_line(data  = df, aes(x,true))  +
+   geom_line(data = df, aes(x, app2), color = "red") +
+   xlab("") + ylab("") + ggtitle(paste("Expansion around", xi_0[2])) +
+  geom_point(aes(x=exp.points[2,1], y=0), size = 2) +
+   geom_point(aes(x=exp.points[2,2], y=0), color = "red", size = 2)
+p3 = ggplot() + geom_line(data  = df, aes(x,true))  +
+   geom_line(data = df, aes(x, app3), color = "red") +
+   xlab("") + ylab("") + ggtitle(paste("Expansion around", xi_0[3])) +
+  geom_point(aes(x=exp.points[3,1], y=0), size = 2) +
+   geom_point(aes(x=exp.points[3,2], y=0), color = "red", size = 2)
+p4 = ggplot() + geom_line(data  = df, aes(x,true))  +
+   geom_line(data = df, aes(x, app4), color = "red") +
+   xlab("") + ylab("") + ggtitle(paste("Expansion around the mode")) +
+  geom_point(aes(x=exp.points[4,1], y=0), size = 2) +
+   geom_point(aes(x=exp.points[4,2], y=0), color = "red", size = 2)
+
+p1+p2+p3+p4
+```
+:::
+:::::
+
+## The GMFR approximation
+
+-   :smile: Easy to compute
+-   :smile: Exact for Gaussian likelihood
+-   :smile: Good when you have little or a lot of data
+-   :worried: No skewness
+
+## Block Update for latent GMRF {auto-animate="true"}
+
+-   Propose $\theta^{\prime}\sim q_1(\theta^{\prime}|\theta)$
+-   Propose
+    $\mathbf{x}^{\prime}\sim \pi_G(\mathbf{x}|\theta^{\prime},\mathbf{y})$
+-   Accept or reject $(\theta^{\prime}, \mathbf{x}^{\prime})$ *jointly*
+
+. . .
+
+What is $q_1(\cdot)$ ?
+
+. . .
+
+This you also recognize from INLA :smiley:
+
+$$
+\pi(\mathbf{\theta} \mid \mathbf{y}) \propto \frac{
+           \pi(\mathbf{x}, \mathbf{y}\mid \mathbf{\theta})}
+      {\pi(\mathbf{x} \mid \mathbf{y},
+            \mathbf{\theta})} \: \Bigg|_{\text{For any value of } \mathbf{x}}
+$$
+
+## The Laplace Approximation {auto-animate="true"}
+
+$$
+\pi(\mathbf{\theta} \mid \mathbf{y}) \propto \frac{
+            \overbrace{\pi( \mathbf{y}\mid \mathbf{x},\mathbf{\theta})\  \pi(\mathbf{\theta})}^{\text{Non-Gaussian, KNOWN}}  \overbrace{\pi( \mathbf{x}\mid \mathbf{\theta})}^{\text{ Gaussian}}  }
+            {\underbrace{\pi(\mathbf{x} \mid \mathbf{y},
+            \mathbf{\theta})}_{\text{Non-Gaussian,UNKNOWN}}}\: \Bigg|_{\text{For any value of } \mathbf{x}}
+$$
+
+## The Laplace Approximation {auto-animate="true"}
+
+$$
+\begin{aligned}
+\pi(\mathbf{\theta} \mid  \mathbf{y})  & \propto \frac{
+            \pi( \mathbf{y}\mid \mathbf{x},\mathbf{\theta})\  \pi(\mathbf{\theta})  \pi( \mathbf{x}\mid \mathbf{\theta})  }
+            {\pi(\mathbf{x} \mid \mathbf{y},
+            \mathbf{\theta})} \: \Bigg|_{\text{For any value of } \mathbf{x}}\\
+            & \approx \frac{
+            \pi( \mathbf{y}\mid \mathbf{x},\mathbf{\theta})\  \pi(\mathbf{\theta})  \pi( \mathbf{x}\mid \mathbf{\theta})  }
+            {\color{red}{\pi_G(\mathbf{x} \mid \mathbf{y},
+            \mathbf{\theta})}}\: \Bigg|_{\text{Accuracy depends on the value of } \mathbf{x}}
+\end{aligned}
+$$
+
+## The Laplace Approximation {auto-animate="true"}
+
+::::: columns
+::: {.column .smaller width="60%"}
+$$
+\begin{aligned}
+\pi(\mathbf{\theta} \mid  \mathbf{y})  & \propto \frac{
+            \pi( \mathbf{y}\mid \mathbf{x},\mathbf{\theta})\  \pi(\mathbf{\theta})  \pi( \mathbf{x}\mid \mathbf{\theta})  }
+            {\pi(\mathbf{x} \mid \mathbf{y},
+            \mathbf{\theta})}\\
+            & \approx \frac{
+            \pi( \mathbf{y}\mid \mathbf{x},\mathbf{\theta})\  \pi(\mathbf{\theta})  \pi( \mathbf{x}\mid \mathbf{\theta})  }
+            {\pi_G(\mathbf{x} \mid \mathbf{y},
+            \mathbf{\theta})}  \: \Bigg|_{\mathbf{x} = \mathbf{x}^\star(\mathbf{\theta})}
+\end{aligned}
+$$
+
+If $\theta$ is **low dimension** we can actually compute this!
+:::
+
+::: {.column width="40%"}
+```{r, echo = F, }
+
+knitr::include_graphics('images/hyperpar_approx.gif')
+```
+:::
+:::::
+
+This is the Laplace approximation to $\pi(\theta|\mathbf{y})$ !
+
+## An independent sampler for latent GMRF
+
+-   Propose $\theta^{\prime}\sim \tilde{\pi}(\theta|\mathbf{y})$
+-   Propose
+    $\mathbf{x}^{\prime}\sim \pi_G(\mathbf{x}|\theta^{\prime},\mathbf{y})$
+-   Accept or reject $(\theta^{\prime}, \mathbf{x}^{\prime})$ *jointly*
+
+. . .
+
+::::: columns
+::: {.column .smaller width="80%"}
+Do we really need to sample?
+
+Can't we just use the proposal distribution??
+
+This is the idea that started the INLA project!
+:::
+
+::: {.column width="20%"}
+![](images/lightbulb.svg){fig-align="center" width="100%" height="100%"}
+:::
+:::::
+
+## Approximating the posterior for the hyperparmeters
+
+This seems to work very well for the hyperparmeters $\theta$ !!
+
+![](images/laplace1.png){fig-align="center" width="70%" height="50%"}
+
+::: {style="font-size: 0.6em"}
+From [@RUE20073177]
+:::
+
+## Approximating the posterior for the latent model {auto-animate="true"}
+
+How do we approximate $\pi(x_i|\mathbf{y})$ ?
+
+. . .
+
+$$
+\begin{aligned}
+\tilde{\pi}(x_i|{\mathbf y}) &= \int \tilde{\pi}(x_i|\theta,{\mathbf y})\tilde{\pi}(\theta|{\mathbf y})\ d\theta\\
+      &\approx \sum_k\tilde{\pi}(x_i|\theta_k,{\mathbf y})\tilde{\pi}(\theta_k|{\mathbf y}) \Delta_k
+\end{aligned}
+$$
+
+## Approximating the posterior for the latent model {auto-animate="true"}
+
+How do we approximate $\pi(x_i|\mathbf{y})$ ?
+
+$$
+\begin{aligned}
+\tilde{\pi}(x_i|{\mathbf y}) &= \int \tilde{\pi}(x_i|\theta,{\mathbf y})\color{red}{\tilde{\pi}(\theta|{\mathbf y})}\ d\theta\\
+      &\approx \sum_k\tilde{\pi}(x_i|\theta_k,{\mathbf y})\color{red}{\tilde{\pi}(\theta_k|{\mathbf y})} \Delta_k
+\end{aligned}
+$$
+
+-   For $\color{red}{\tilde{\pi}(\theta|{\mathbf y})}$ we have a
+    solution
+
+## Approximating the posterior for the latent model {auto-animate="true"}
+
+How do we approximate $\pi(x_i|\mathbf{y})$ ?
+
+$$
+\begin{aligned}
+\tilde{\pi}(x_i|{\mathbf y}) &= \int \color{red}{\tilde{\pi}(x_i|\theta,{\mathbf y})}{\tilde{\pi}(\theta|{\mathbf y})}\ d\theta\\
+      &\approx \sum_k\color{red}{\tilde{\pi}(x_i|\theta_k,{\mathbf y})}{\tilde{\pi}(\theta_k|{\mathbf y})} \Delta_k
+\end{aligned}
+$$
+
+-   For $\tilde{\pi}(\theta|{\mathbf y})$ we have a solution
+
+-   How about $\color{red}{\tilde{\pi}(x_i|\theta,{\mathbf y})}$? Can we
+    use the GMRF approximation?
+
+## ...unfortunately it is **not** accurate enough!
+
+:::::: columns
+:::: {.column width="60%"}
+![](images/GMRF_approx.png){fig-align="center" width="100%"
+height="70%"}
+
+::: {style="font-size: 0.6em"}
+From [@RUE20073177]
+:::
+::::
+
+::: {.column width="40%"}
+Notes:
+
+-   Results are quite accurate in general
+-   There can be errors in the location and/or errors due to the lack of
+    skewness...
+:::
+::::::
+
+## How to improve the GMRF Approximation? {auto-animate="true"}
+
+We tried many different ideas ....
+
+:::::: columns
+::: {.column width="50%"}
+.. some based on the Markov properties of the model...
+:::
+
+:::: {.column width="50%"}
+![](images/paper_ingelin.png){fig-align="center" width="100%"
+height="100%"}
+
+::: {style="font-size: 0.6em"}
+@ingelin2004
+:::
+::::
+::::::
+
+## How to improve the GMRF Approximation? {auto-animate="true"}
+
+We tried many different ideas ....
+
+::::: columns
+::: {.column width="50%"}
+.. some based on the Markov properties of the model...
+
+.. others on ideas from particles filtering...
+:::
+
+::: {.column width="50%"}
+![](images/particle_filter.png){fig-align="center" width="100%"
+height="100%"}
+:::
+:::::
+
+## How to improve the GMRF Approximation? {auto-animate="true"}
+
+We tried many different ideas ....
+
+::::: columns
+::: {.column width="50%"}
+.. some based on the Markov properties of the model...
+
+.. others on ideas from particles filtering...
+
+.. all involved some kind of sampling...
+:::
+
+::: {.column width="50%"}
+![](images/particle_filter.png){fig-align="center" width="100%"
+height="100%"}
+:::
+:::::
+
+## How to improve the GMRF Approximation? {auto-animate="true"}
+
+We tried many different ideas ....
+
+::::: columns
+::: {.column width="50%"}
+.. some based on the Markov properties of the model...
+
+.. others on ideas from particles filtering...
+
+.. all involved some kind of sampling...
+:::
+
+::: {.column width="50%"}
+![](images/particle_filter.png){fig-align="center" width="100%"
+height="100%"}
+:::
+:::::
+
+... and no one really worked ! :raised_eyebrow:
+
+## ...so there was some thinking... {auto-animate="true"}
+
+![](images/Havard1.jpg){fig-align="center" width="60%" height="60%"}
+
+## ...some extra thinking... {auto-animate="true"}
+
+![](images/Havard2.jpg){fig-align="center" width="60%" height="60%"}
+
+## ...untill.... {background-image="images/fireworks2.gif" auto-animate="true"}
+
+![](images/Havard3.jpg){fig-align="center" width="60%" height="60%"}
+
+## The Laplace approximation....again! {auto-animate="true"}
+
+$$
+\pi(x_i|\mathbf{y}) \propto \frac{\overbrace{\pi(\mathbf{x},\mathbf{y},\theta)}^{\text{Known}} }{\underbrace{\pi(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}_{\text{Unknown}}}\: \Bigg|_{\text{For any value of } \mathbf{x}_{-i} \text{ and } \theta}
+$$
+
+## The Laplace approximation....again! {auto-animate="true"}
+
+$$
+\begin{aligned}
+\pi(x_i|\mathbf{y}) & \propto \frac{\pi(\mathbf{x},\mathbf{y},\theta)}{\pi(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}\: \Bigg|_{\text{For any value of } \mathbf{x}_{-i} \text{ and } \theta} \\
+& \approx  \frac{\pi(\mathbf{x},\mathbf{y},\theta)}{\color{red}{\pi_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}}\: \Bigg|_{\text{Accurancy depends on values of } \mathbf{x}_{-i} \text{ and } \theta} 
+\end{aligned}
+$$
+
+$\pi_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,\mathbf{y})$ is the Gaussian
+approximation to $\mathbf{x}_{-i}\mid x_i,\theta,\mathbf{y}$
+
+## The Laplace approximation....again! {auto-animate="true"}
+
+$$
+\begin{aligned}
+\pi(x_i|\mathbf{y}) & \propto \frac{\pi(\mathbf{x},\mathbf{y},\theta)}{\pi(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}\: \Bigg|_{\text{For any value of } \mathbf{x}_{-i} \text{ and } \theta} \\
+& \approx  \frac{\pi(\mathbf{x},\mathbf{y},\theta)}{\color{red}{\pi_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}}\: \Bigg|_{\mathbf{x}_{-i} = \mathbf{x}_{-i}^*(x_i,\theta)} 
+\end{aligned}
+$$
+
+## The Laplace approximation....again! {auto-animate="true"}
+
+::::: columns
+::: {.column width="50%" style="font-size: 1em"}
+$$
+\tilde{\pi}_{LA}(x_i|\mathbf{y})\propto \frac{\pi(\mathbf{x},\mathbf{y},\theta)}{{\pi_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}}\: \Bigg|_{\mathbf{x}_{-i} = \mathbf{x}_{-i}^*(x_i,\theta)} 
+$$
+
+Very easy !!
+
+...at least in theory :smiley:
+:::
+
+::: {.column width="50%"}
+:::
+:::::
+
+## The Laplace approximation....again! {auto-animate="true"}
+
+::::: columns
+::: {.column width="50%" style="font-size: 0.8em"}
+$$
+\tilde{\pi}_{LA}(x_i|\mathbf{y})\propto \frac{\pi(\mathbf{x},\mathbf{y},\theta)}{{\pi_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,
+\mathbf{y})}}\: \Bigg|_{\mathbf{x}_{-i} = \mathbf{x}_{-i}^*(x_i,\theta)} 
+$$
+
+Very easy !!
+
+...at least in theory :smiley:
+:::
+
+::: {.column width="50%" style="font-size: 0.9em"}
+In practice:
+
+-   $\tilde{\pi}_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,\mathbf{y}) \neq \tilde{\pi}_{G}(\mathbf{x}_{-i}\mid x_i,\theta,\mathbf{y})$
+
+-   For every value of $x_i$ and $\theta$ we need to:
+
+    -   Find the mode of
+        $\pi(\mathbf{x}_{-i}\mid x_i,\theta,\mathbf{y})$
+    -   Factorize the precision matrix of
+        $\tilde{\pi}_{GG}(\mathbf{x}_{-i}\mid x_i,\theta,\mathbf{y})$
+
+-   **Note**: $\theta$ is low dimension but $\mathbf{x}$ does not need
+    be (and usually it is not)!!
+
+...but these are just "technical" details :wink:
+:::
+:::::
+
+## A brilliant idea (and many many many technical details after) we got something !
+
+![](images/rss-08.jpg){fig-align="center" width="60%" height="60%"}
+
+::: {style="font-size: 0.6em"}
+RSS discussion meeting October 15th, 2008
+:::
+
+## 
+
+So, now the the theory is there...but what about the implementation?
+
+![](images/implementation.png){fig-align="center" width="100%"
+height="100%"}
+
+## First everything was implemented in C using the `GMRFLib` library....
+
+... and I used a lot of time computing precision matrices of this:
+
+-   $\mathbf{x}\sim\mathcal{N}(0,\mathbf{Q}_x^{-1})$
+-   $\mathbf{y}|\mathbf{x}\sim\mathcal{N}(\mathbf{x},\mathbf{Q}_y)$
+
+$$
+ \mathbf{Q}_{(\mathbf{x},\mathbf{y})} =
+        \begin{bmatrix}
+            \mathbf{Q}_{x}+\mathbf{Q}_{y} & -\mathbf{Q}_{y} \\
+            -\mathbf{Q}_{y} & \mathbf{Q}_{y}
+        \end{bmatrix}
+$$
+
+for every different model we wanted to fit!
+
+. . .
+
+This is ok if you only look at the Tokyo rainfall or German cancer data
+...
+
+but not very practical on the long run :grinning:
+
+## ... then came the `inla` program ... {auto-animate="true"}
+
+The idea was to automatize the construction of precision matrices !
+
+::::: columns
+::: {.column width="50%" style="font-size: 0.8em"}
+**Tokyo rainfall data**
+
+Observation model: $$
+y_t\mid\eta_t\sim\text{Binom}(p_t, n_t);\quad p_t=\frac{\exp(\eta_t)}{1 + \exp(\eta_t)}
+$$ Latent model and hyperparameters:
+
+$$
+\begin{aligned}
+\eta_t  & = u_t + \epsilon_t;\\
+\mathbf{u}|\theta_u &\sim\mathcal{N}(0,\tau_u\mathbf{Q});\ \tau_u\sim\pi(\tau_u)\\
+\epsilon & \sim\mathcal{N}(0,\tau_{\epsilon}\mathbf{I});\  \tau_{\epsilon}\text{ large and known}\\
+\mathbf{u} &  = (\eta_1, \dots, \eta_T,\mathbf{u})
+\end{aligned}
+$$
+:::
+
+::: {.column width="50%"}
+`> inla -v TOKYO.ini`
+
+**TOKYO.ini file**
+
+![](images/ini.png){fig-align="center" width="90%" height="90%"}
+
+::: {style="font-size: 0.4em"}
+@inla_program
+:::
+
+:::
+:::::
+
+
+
+
+## ... then came the `inla` program ... {auto-animate="true"}
+
+The idea was to automatize the construction of precision matrices !
+
+::::: columns
+::: {.column width="50%" style="font-size: 0.8em"}
+**Tokyo rainfall data**
+
+Observation model: $$
+\color{red}{y_t\mid\eta_t\sim\text{Binom}(p_t, n_t);\quad p_t=\frac{\exp(\eta_t)}{1 + \exp(\eta_t)}}
+$$ Latent model and hyperparameters:
+
+$$
+\begin{aligned}
+\eta_t  & = u_t + \epsilon_t;\\
+\mathbf{u}|\theta_u &\sim\mathcal{N}(0,\tau_u\mathbf{Q});\ \tau_u\sim\pi(\tau_u)\\
+\epsilon & \sim\mathcal{N}(0,\tau_{\epsilon}\mathbf{I});\  \tau_{\epsilon}\text{ large and known}\\
+\mathbf{u} &  = (\eta_1, \dots, \eta_T,\mathbf{u})
+\end{aligned}
+$$
+:::
+
+::: {.column width="50%"}
+`> inla -v TOKYO.ini`
+
+**TOKYO.ini file**
+
+![](images/ini2.png){fig-align="center" width="100%" height="90%"}
+:::
+:::::
+
+## ... then came the `inla` program ... {auto-animate="true"}
+
+The idea was to automatize the construction of precision matrices !
+
+::::: columns
+::: {.column width="50%" style="font-size: 0.8em"}
+**Tokyo rainfall data**
+
+Observation model: $$
+\color{red}{y_t\mid\eta_t\sim\text{Binom}(p_t, n_t);\quad p_t=\frac{\exp(\eta_t)}{1 + \exp(\eta_t)}}
+$$ Latent model and hyperparameters:
+
+$$
+\begin{aligned}
+\eta_t  & = u_t + \epsilon_t;\\
+\color{red}{\mathbf{u}|\theta_u} &\color{red}{\sim\mathcal{N}(0,\tau_u\mathbf{Q});\ \tau_u\sim\pi(\tau_u)}\\
+\epsilon & \sim\mathcal{N}(0,\tau_{\epsilon}\mathbf{I});\  \tau_{\epsilon}\text{ large and known}\\
+\mathbf{u} &  = (\eta_1, \dots, \eta_T,\mathbf{u})
+\end{aligned}
+$$
+:::
+
+::: {.column width="50%"}
+`> inla -v TOKYO.ini`
+
+**TOKYO.ini file**
+
+![](images/ini3.png){fig-align="center" width="100%" height="90%"}
+:::
+:::::
+
+## ... then came the `inla` program ... {auto-animate="true"}
+
+The idea was to automatize the construction of precision matrices !
+
+::::: columns
+::: {.column width="50%" style="font-size: 0.8em"}
+**Tokyo rainfall data**
+
+Observation model: $$
+\color{red}{y_t\mid\eta_t\sim\text{Binom}(p_t, n_t);\quad p_t=\frac{\exp(\eta_t)}{1 + \exp(\eta_t)}}
+$$ Latent model and hyperparameters:
+
+$$
+\begin{aligned}
+\eta_t  & = u_t + \epsilon_t;\\
+\mathbf{u}|\theta_u &\sim\mathcal{N}(0,\tau_u\mathbf{Q});\ \tau_u\sim\pi(\tau_u)\\
+\color{red}{\epsilon} & \color{red}{\sim\mathcal{N}(0,\tau_{\epsilon}\mathbf{I});\  \tau_{\epsilon}\text{ large and known}}\\
+\mathbf{u} &  = (\eta_1, \dots, \eta_T,\mathbf{u})
+\end{aligned}
+$$
+:::
+
+::: {.column width="50%"}
+`> inla -v TOKYO.ini`
+
+**TOKYO.ini file**
+
+![](images/ini1.png){fig-align="center" width="100%" height="90%"}
+:::
+:::::
+
+## .. finally the first version of the `R-INLA` library!
+
+::: incremental
+-   The suggestion came from Arnoldo Frigessi at my defence
+-   ...at the beginning Håvard was not too convinced it was necessary
+    :shushing_face:
+-   It should have been an easy interface, only for GLMs......
+-   ..now the repository contains more than 5 million lines :astonished:
+:::
+
+
+## Some more numbers...
+
+As for today there are 36 package on CRAN that depend or suggest `R-INLA`, and they are often downloaded.
+
+![](images/cran_download.png){fig-align="center" width="50%"height="40%"}
+
+## Some more numbers...
+
+The JRSS-B paper is well known (and well cited) all over the world!
+
+
+
+![](images/time_space.png){fig-align="center" width="100%"height="90%"}
+
+## On a more personal note...
+
+
+## On a more personal note...
+
+
+:::{style="font-size: 2em"}
+
+> Happy wife happy life!
+
+:::
+
+
+::: aside
+Rue, sometimes in 2007!
+:::
+
+## First (I think) INLA workshop in Trondheim
+
+![](images/inla_workshop.png){fig-align="center" width="90%" height="90%"}
+
+## References{style="font-size: 50%;"}
+
+::: {#refs}
+:::

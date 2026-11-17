@@ -1,0 +1,881 @@
+---
+title: "A Spatial Tale of Two Dolphin Species and Many Data Sources"
+from: markdown+emoji
+subtitle: "Valencia - January 20, 2026" 
+format:
+  revealjs:
+    margin: 0
+    toc: false
+    # logo:  images/logo_white.png
+    theme: uofg_theme.scss
+    header-includes: |
+      <script src="custom.js" type="application/javascript"></script>
+    math-jax:
+      # Carica il pacchetto amsfonts per \mathcal
+      extensions: ["amsmath", "amsfonts"]
+header-logo: images/logo_white.png
+slide-number: "c/t"
+title-slide-attributes:
+#    data-background-image: images/trondheim3.png
+    data-background-size: cover
+    data-background-opacity: "0.55"
+author:
+  - name: Sara Martino
+    #orcid: 0000-0002-6879-4412
+    email: sara.martino@ntnu.no
+    affiliations: Dept. of Mathematical Science, NTNU
+
+#date: January 20, 2026
+#bibliography: references.bib
+embed-resources: true
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup}
+#| include: false
+
+knitr::opts_chunk$set(echo = FALSE,  
+                      message=FALSE, 
+                      warning=FALSE, 
+                      strip.white=TRUE, 
+                      prompt=FALSE,
+                      fig.align="center",
+                       out.width = "60%")
+
+library(knitr)    # For knitting document and include_graphics function
+library(ggplot2)  # For plotting
+library(png) 
+library(tidyverse)
+library(INLA)
+library(BAS)
+library(patchwork)
+library(inlabru)
+library(sf)
+
+theme_map =  
+  theme_light() +
+  theme(panel.border = element_blank(),
+        #panel.grid.major = element_blank(), 
+        panel.grid.minor = element_blank(),
+        #axis.ticks.x = element_blank(),
+        ##axis.text.x = element_blank(),
+        #axis.ticks.y = element_blank(),
+        #axis.text.y = element_blank(),
+        axis.title.x = element_blank(),
+        axis.title.y = element_blank()
+  ) + 
+  theme(legend.key.size = unit(1, 'cm'), #change legend key size
+        legend.key.height = unit(1, 'cm'), #change legend key height
+        legend.key.width = unit(1, 'cm'), #change legend key width
+        legend.title = element_text(size=12), #change legend title font size
+        legend.text = element_text(size=12))  + #change legend text font size
+  theme(strip.text.x = element_text(size = 12, color = "black"),
+        axis.text = element_text( size = 12),
+        strip.background = element_rect(fill="white"))
+options(ggplot2.continuous.colour="viridis")
+options(ggplot2.continuous.fill = "viridis")
+
+
+```
+
+```{r, include = FALSE}
+all_data = read.table("data.dat")
+
+ste = "Stenella coeruleoalba"
+tus = "Tursiops truncatus"
+
+Ste = all_data %>% dplyr::filter(Species==ste)
+Tus = all_data %>% dplyr::filter(Species==tus)
+
+### load shape of interest ==========================================
+shape_interest = read_sf("shape_interest/shape_interest.shp")
+#shape_interest = st_set_crs(shape_interest, proj_utm_km)
+
+
+
+```
+
+## Trondheim and NTNU
+
+![](photos/map1.png)
+
+## Trondheim and NTNU
+
+![](photos/map.png)
+
+## Trondheim and NTNU
+
+![](photos/photo-collage.png)
+
+# Introduction
+
+## Introduction 
+
+-   **Goal**: Understand the spatial distribution of wild species
+
+![](figs/photo-intro.png){width="75%"}
+
+. . .
+
+-   **How do we collect data?**
+
+
+::: {.notes}
+Important area for conservation. Islands, rivers....
+
+Stenella and tursiope
+
+Different species, different habitat and behaviour
+
+:::
+
+## How do we collect data? {auto-animate="true"}
+
+1.  Traditional data sources $\longrightarrow$ go out and search for
+    dolphins!!
+
+. . .
+
+![](figs/data_collection.png){width="70%" fig-align="center"}
+
+## How do we collect data? {auto-animate="true"}
+
+1.  Traditional data sources $\longrightarrow$ go out and search for
+    dolphins!!
+
+![](figs/data_collection.png){width="50%" fig-align="center"}
+
+-   The observation process introduces a bias...
+
+. . .
+
+-   ... but we know the searching protocol...
+
+## How do we collect data? {auto-animate="true"}
+
+1.  Traditional data sources $\longrightarrow$ go out and search for
+    dolphins!!
+
+    -   The observation process introduces a bias...
+    -   ... but we know the searching protocol...
+    -   ..therefore, we can correct for such bias!! :grinning:
+
+::: {layout-ncol="2"}
+![](transect.png)
+
+![](detection.png){width="350px"}
+:::
+
+## How do we collect data? {auto-animate="true"}
+
+1.  Traditional data sources $\longrightarrow$ go out and search for
+    dolphins!!
+
+    -   The observation process introduces a bias...
+    -   ... but we know the searching protocol...
+    -   ..therefore, we can correct for such bias!! :grinning:
+
+**BUT** These data are expensive and limited in space and time!
+:pensive:
+
+. . .
+
+::: {.center style="margin-top: 3em;"}
+**Can we also use data from other sources** :question:
+:::
+
+## Social Data {auto-animate="true"}
+
+-   Many people are out in the sea with leisure boats
+-   People like to take pictures of dolphins if they spot one...such
+    pictures are often put on social media...
+
+![](figs/photoChatGPT.png){fig-align="center" width="50%"}
+
+<span style="font-size:0.6em; color:gray;">
+Source: AI-generated image via ChatGPT (DALL·E), OpenAI (2026)
+</span>
+
+
+
+## Social Data {auto-animate="true"}
+
+-   Many people are out in the sea with leisure boats
+-   People like to take pictures of dolphins if they spot one...such
+    pictures are often put on social media...
+-   This can be a valuable source of data
+
+<!-- ```{r} -->
+<!-- p1 = ggplot() + geom_sf(data = shape_interest, alpha = 0) +  -->
+<!--   theme_light() +  -->
+<!--   geom_point(data = Tus %>% dplyr::filter(Type =="Social"), aes(x,y), size = 0.5) + -->
+<!--     geom_point(data = Ste %>% dplyr::filter(Type =="Social"), aes(x,y), size = 0.5) + -->
+
+<!--   xlab("") + ylab("") -->
+<!-- ggsave(p1, filename = "figs/social_data.png") -->
+<!-- ``` -->
+
+![](figs/social_data.png){width="40%" fig-align="center"}
+
+## Social Data {auto-animate="true"}
+
+-   Many people are out in the sea with leisure boats
+-   People like to take pictures of dolphins if they spot one...such
+    pictures are often put on social media...
+-   This can be a valuable source of data
+
+![](figs/social_data.png){width="40%" fig-align="center"}
+
+
+-   **BUT** these data have biases...and there is no searching
+    protocoll!!
+
+## The Data
+
+![](figs/chart.png)
+
+-   All our data are presence-only
+-   We want to merge all data sources....
+-   ...accounting for each specific bias!
+
+## The Data
+
+| Data Type | Years | N. Campaigns | Sightings (Stenella) | Sightings (Tursiope) |
+|---------------|---------------|---------------|---------------|---------------|
+| FERRY | 2007–2018 | 311 | 133 | 16 |
+| UNIRM | 2017–2019 | 73 | 14 | 98 |
+| Social media | 2008–2019 | :question: | 136 | 465 |
+
+**Notes**:
+
+-   We have many "Social media" data
+-   We have both a "Spatial" and a "Temporal" bias!!
+
+## The Data
+
+![Sightings for bottlenose and striped dophins](figs/Observations.png)
+
+
+# Statistical Tools
+
+## Statistical tools
+
+-   Log Gaussian Cox Processes (presence only data)
+
+    -   SPDE representation of Gaussian fields
+    -   Inference using INLA
+
+. . . 
+
+-   Thinned point process (observation bias)
+
+    -   Detection function
+    -   Needs more than just INLA $\longrightarrow$ `inlabru`
+
+. . .
+
+-   Joint modeling (merging of all data sources)
+
+    -   Easy with INLA+`inlabru`
+
+## Log Gaussian Cox Processes
+
+::::: columns
+::: {.column width="30%"}
+<!-- ```{r} -->
+
+<!-- x = rbeta(100, 2, 1) * 10 -->
+
+<!-- y = rbeta(100, 2,2 ) * 10 -->
+
+<!-- loc = data.frame(x = x, y = y) -->
+
+<!-- nch = fm_nonconvex_hull(as.matrix(loc)) -->
+
+<!-- p1 = ggplot() +  -->
+
+<!--   geom_point(data = loc, aes(x,y)) + theme_map +  -->
+
+<!--   geom_sf(data = nch, alpha = 0) + -->
+
+<!--   annotate(geom = "text", -->
+
+<!--            x = c(1), -->
+
+<!--            y = c(4), -->
+
+<!--            label = "Omega", -->
+
+<!--            parse = TRUE, -->
+
+<!--            size = 10) -->
+
+<!-- ggsave(p1, filename = "figs/LGCP1.png") -->
+
+<!-- ``` -->
+
+![](figs/LGCP1.png)
+:::
+
+::: {.column width="70%"}
+-   We observe $N$ points in the domain $\Omega$.
+
+-   Given the intensity $\lambda(s)$ the likelihood is given by $$
+    \pi(Y|\lambda) =\exp \left\{ |\Omega| - \int_{\Omega} \lambda(s) ds\right\}\prod_{i = 1}^N\lambda(s_i)
+    $$
+
+-   The log-intensity is a Gaussian process $$
+    \log(\lambda(s)) = Z(s); \ Z(s)\sim \text{GP}
+    $$
+
+-   :bangbang: Not analytically tractable :bangbang:
+:::
+:::::
+
+::: {.notes}
+Double stochastic process
+Integral over the whole domain
+
+
+:::
+
+## Implementation - Grid discretization {.smaller}
+
+::::: columns
+::: {.column width="30%"}
+<!-- ```{r} -->
+
+<!-- p2 = p1 + geom_vline(xintercept = seq(-2,12))+ geom_hline(yintercept = seq(-2,12)) -->
+
+<!-- ggsave(p2, filename = "figs/LGCP2.png")  -->
+
+<!-- ``` -->
+
+![](figs/LGCP2.png)
+:::
+
+::: {.column width="70%"}
+-   Discretize the domain into a grid
+-   $N_{ij}$ = \# of observation in cell $(i,j)$
+-   $N_{ij} \sim \text{Pois}(\Lambda_{ij})$ where
+    $$\Lambda_{ij} = \int_{s_{ij}}\lambda(s)ds \approx |s_{ij}|\exp(z_{ij})$$
+-   Possible models for $Z(s)$:
+    -   Continuous GF $\longrightarrow$ dense covariance matrix
+    -   GMRF $\longrightarrow$ sparse covariance matrix
+-   **NOTE** The grid serves _both_ to approximate the latent Gaussian field _and_ to
+    approximate the likelihood
+:::
+:::::
+
+## Implementation - SPDE Approach^[in Going off grid: Computationally efficient inference for log-Gaussian Cox Processes, Simpson et al 2011] {.smaller}
+
+:::::::::::::: {.columns}
+
+::: {.column width="30%"}
+
+<!-- ```{r} -->
+
+<!-- mesh = fm_mesh_2d(boundary = nch, -->
+
+<!--                           max.edge = c(1,4)*1) -->
+
+<!--                           # - use 5 times max.edge in the outer extension/offset/boundary -->
+
+<!-- ggplot() + gg(mesh) +  geom_point(data = loc, aes(x,y)) + theme_map + coord_equal() -->
+<!-- ggsave(filename = "figs/LGCP3.png") -->
+<!-- ``` -->
+
+
+![](figs/LGCP3.png)
+
+:::
+
+::: {.column width="70%"}
+
+- Use the SPDE approach over a mesh to represent the GF
+
+$$
+Z(s) = \sum_{i = 1}^nz_i\phi_i(s)
+$$
+
+- Approximate the GF
+
+- Do not need to approximate the observation location
+
+- Efficient computationally
+
+- Fits into the  INLA framework!
+
+:::
+
+::::::::::::::
+
+## Thinned point process
+
+![](Thinned.png){fig-align="center"}
+
+
+## Thinned point process
+
+- The true intensity: $\lambda(s)$ (..this is what we are interested in!)
+
+- The thinned intensity 
+$$
+\lambda^{\star}(s) = \lambda(s)g(s)
+$$
+
+    - $g(s)$ is the _thinning (detection) function_
+
+    - Unless $g(s)$ is log-linear in all parameters **the INLA framework will not work**!
+
+    - `inlabru`  is  an extention of INLA that allowes for non linear terms
+
+
+## INLA-friendly models {.smaller}
+
+Latent Gaussian Models
+
+
+
+1. **Likelihood** 
+
+$$
+\pi(\mathbf{y}|\mathbf{u},\theta) = \prod_{i = 1}^n\pi(y_i|u_i,\theta)
+$$
+
+## INLA-friendly models {.smaller}
+
+Latent Gaussian Models
+
+
+
+1. **Likelihood** 
+
+$$
+\pi(\mathbf{y}|\mathbf{u},\theta) = \prod_{i = 1}^n\pi(y_i|u_i,\theta)
+$$
+2. **Latent field**
+
+  - Gaussianity 
+
+$$
+\mathbf{u}|\theta\sim\mathcal{N}(0,\mathbf{Q}^{-1}(\theta))
+$$
+
+  - Linearity of the predictor 
+
+$$
+\eta = \mathbf{A}^T\mathbf{u}
+$$
+
+
+
+    
+## INLA-friendly models {.smaller}
+
+Latent Gaussian Models
+
+
+
+1. **Likelihood** 
+
+$$
+\pi(\mathbf{y}|\mathbf{u},\theta) = \prod_{i = 1}^n\pi(y_i|u_i,\theta)
+$$
+2. **Latent field**
+
+  - Gaussianity 
+
+$$
+\mathbf{u}|\theta\sim\mathcal{N}(0,\mathbf{Q}^{-1}(\theta))
+$$
+
+  - Linearity of the predictor 
+
+$$
+\eta = \mathbf{A}^T\mathbf{u}
+$$
+
+3. **Hyper-prior** $\theta\sim\pi(\theta)$
+
+
+
+
+## Thinned LGCP{.smaller}
+
+**Remember**: 
+
+> We assume that $\log(\lambda(s))$ is linear wrt the latent Gaussian field
+
+. . .
+
+The log-observed intensity is then:
+
+$$
+\log(\lambda^{\star}(s)) = \log(\lambda(s)) + \log(g(s))
+$$
+
+::: {.center style="margin-top: 3em;"}
+
+This is linear **only** if 
+
+$$
+\log(g(s))
+$$ 
+
+is linear.... which is often **not** the case!
+
+:::
+
+. . .
+
+
+Can we bring these models into the family of models that are amenable to INLA?
+
+. . .
+
+Yes (up to a certain degree) and the method is implemented in the `inlabru` library
+
+
+## `inlabru`: linearizing the non-linear term
+
+
+Let $\tilde{\eta}(\mathbf{u})$  be the non-linear predictor, and let $\bar{\eta}(\mathbf{u})$ be the 1st order Taylor approximation at some $\mathbf{u}_0$
+$$
+\bar{\eta}(\mathbf{u}) = \tilde{\eta}(\mathbf{u}_0) + B(\mathbf{u} - \mathbf{u}_0) = [\tilde{\eta}(\mathbf{u}_0)-B\mathbf{u}_0] + B\mathbf{u}
+$$
+
+where $B$ is the derivative matrix for the non-linear predictor, evaluated at $\mathbf{u}_0$.
+
+
+. . .
+
+The non-linear observation model $\tilde{\pi}(\mathbf{y}|\mathbf{u}, θ)$ is approximated by
+$$
+\bar{\pi}(\mathbf{y}|\mathbf{u}, θ)  = \pi(\mathbf{y}|\bar{\eta}(\mathbf{u}), θ)\approx\pi(\mathbf{y}|\tilde{\eta}(\mathbf{u}), θ) = \tilde{\pi}(\mathbf{y}|\mathbf{u}, θ) 
+$$
+This model can be fit with INLA.
+
+## Iterative INLA algorithm {.smaller}
+
+- Start from a point $\mathbf{u}_0^{(0)}$
+- Repeat until convergence
+
+   - Compute the first order Taylor approximation for $\tilde{\eta}(\mathbf{u})$
+$$
+\bar{\eta}(\mathbf{u}) =  [\tilde{\eta}(\mathbf{u}_0)-B\mathbf{u}_0] + B\mathbf{u}
+$$
+
+   - Fit the model with INLA
+   - Compute
+$$
+\begin{aligned}
+\hat{\theta}^{(k)} & = \text{argmax}_{\theta}\bar{\pi}(\theta|\mathbf{y}; \mathbf{u}_0^{{(k-1)}}) \\
+\hat{\mathbf{u}}^{(k)} & = \text{argmax}_{\mathbf{u}}\bar{\pi}(\mathbf{y}| \hat{\theta}; \mathbf{u}_0^{{(k-1)}}) \\
+\end{aligned}
+$$
+
+    - choose the next linearisation point as the point $\mathbf{u}^{(k)}$ as
+$$
+\mathbf{u}^{(k)} = (1-\alpha)\mathbf{u}^{(k-1)} + \alpha \mathbf{u}^{(k-1)}
+$$
+
+    for some $\alpha >0$ that minimises a norm of the difference between the linearised and non-linear predictors. 
+
+## Some notes
+
+  - Upon convergence ($|\tilde{\eta}(\mathbf{u}_*) - \bar{\eta}(\mathbf{u}_*)| = 0$),   the overall posterior approximation accuracy depends on the degree of nonlinearity
+in the vicinity of  $\mathbf{u}_*$
+  - Some methods exist to check the approximation accuracy.
+  - Great care has to be taken when defining prior for the non-linear terms!
+  - More details in the `inlabru` ArXiv paper^[ "inlabru: software for fitting latent Gaussian models with non-linear predictors" https://arxiv.org/abs/2407.00791]!
+ 
+
+
+
+
+# Modeling the  intensity 
+
+
+## Modeling the  intensity {.smaller}
+
+- The "true" (unthinned) intensity:
+$$
+\lambda(s) = \beta_0 + \beta^TX(s) + \sum_k f_k(x_k(s)) + u(s)
+$$
+
+   -  $u(s)$ is a GRF with Matern correlation function
+   - could be spatio-temporal but would need more data!
+
+- The observed intensity:
+
+$$
+\lambda_j^{\star}(s) = t_j \  \lambda(s)\ g_j(s);\qquad j = 1,\dots
+$$
+
+where
+   
+   + $\lambda(s)$ is the true density
+   +  $g_j(s)$ is the thinning function for observation process $j$
+   +  $t_j$ is a time-scaling factor ( this is known for all observations processes except for the social data!)
+   
+## Accounting for spatial bias: detection functions
+- For FERRY data
+$$
+g_{\text{ferry}}(s)  = \exp\left(-\frac{1}{\sigma^2_{\text{ferry}}} d(s)^2\right)
+$$
+ where $d(s)$ is the perpendicular distance to the transect
+
+<!-- \only<1>{ -->
+<!-- ```{r, out.width="70%",out.height="40%",fig.show='hold',fig.align='center'} -->
+<!-- p0 = Ste %>% dplyr::filter(Type=="FERRY") %>% ggplot() + geom_point(aes(x,y), color = "red", size = 3) + -->
+<!--   theme_map + -->
+<!--  labs(fill = "") + -->
+<!--   #geom_sf(data = italia) + -->
+<!--   #geom_sf(data = ferry, alpha = 0.5) + -->
+<!--   coord_sf(ylim=c(4455 ,4725), -->
+<!--            xlim = c(630 , 900)) -->
+
+<!-- p1 = Ste %>% dplyr::filter(Type=="FERRY") %>% ggplot() + geom_histogram(aes(dist_obs)) + -->
+<!--   xlab("KM") -->
+<!-- pp = p0 + p1 -->
+<!-- print(pp) -->
+<!-- ``` -->
+<!-- } -->
+
+![](figs/ferry2.png){fig-align="center"}
+
+## Accounting for spatial bias: detection functions{auto-animate="true"}
+
+- For FERRY data
+$$
+g_{\text{ferry}}(s)  = \exp\left(-\frac{1}{\sigma^2_{\text{ferry}}} d(s)^2\right)
+$$
+ where $d(s)$ is the perpendicular distance to the transect
+ 
+- For UNIRM  data
+$$
+g_{unirm}(s)  = \begin{cases}
+1 \text{ for } d(s)< K\\
+0 \text{ for } d(s)> K\\
+\end{cases}
+$$
+
+. . . 
+
+
+- How about the SOCIAL MEDIA data?
+
+
+
+
+<!-- ```{r} -->
+<!-- #nodet = readRDS("~/Projects/Delfini/model_new/STENELLA/nodet") -->
+<!-- #coastline = readRDS("~/Projects/Delfini/model_new/STENELLA/coastline") -->
+<!-- #mod_pnorm = readRDS("~/Projects/Delfini/model_new/STENELLA/pnorm") -->
+
+<!-- ``` -->
+
+
+## Modeling spatial bias for social data
+
+::: {.incremental}
+- We assume that the sightings are biased towards area where there are more leisure boats....
+
+- but we do not have data about that...
+
+- Three different ideas:
+
+  - Distance from the coastline
+  - Boat density data from EmodNET platform
+  - Use animal intensity as proxy for small boat intensity
+:::
+
+## Distance from the coastline{.smaller}
+
+![](figs/dist_coast.png){fig-align="center" width=35%}
+
+
+Assume that the closer to the coast there are more small boats....
+ higher detection probability close to the coast
+
+. . .
+
+  - This in is not necessary true (people like islands a lot!)
+  - This is also a covariate often used to model species density
+
+$$
+g_{\tiny{SOCIAL\_COAST}}(s) = \exp\left\{-\frac{d(s)^2}{\xi_{\tiny{FERRY}}^2}\right\}
+$$
+
+##  EMODnet data for boat density{.smaller}
+
+![](figs/log_intensity_vessels.png){fig-align="center" width=45%}
+
+
+
+EmodNET (European Marine Observation and Data Network)  records  boats using AIS (Automatic Identification System, mandatory above 15m length)
+
+- Detection probability is higher where boat intensity is higher
+
+- Does not consider small boats which are often those reporting sightings
+
+
+$$
+g_{\tiny{SOCIAL\_EMODNET}}(s) = \Phi\left\{\frac{d(s)^2}{\xi_{\tiny{EMODNET}}^2}-  \mu_{\tiny{EMODNET}} \right\}
+$$
+
+## Social data sightings for all species {.smaller}
+
+
+![](figs/log_intensity_animals.png){fig-align="center" width=45%}
+
+
+- Use all sightings as a proxy for boat density
+- Data include species with very different behavior
+- Detection probability is higher where boat intensity is higher
+
+
+$$
+g_{\tiny{SOCIAL\_ANIMAL}}(s) = \Phi\left\{\frac{d(s)^2}{\xi_{\tiny{ANIMAL}}^2}-  \mu_{\tiny{ANIMAL}} \right\}
+$$
+
+## Putting things togeter{.smaller}
+The **true intensity**:
+
+$$
+\lambda(s) = \beta_0 + \beta X(s) +  u(s); \qquad u(s)\sim GRF(\rho, \sigma^2_u)
+$$
+
+The **observed intensities**:
+
+$$
+\begin{aligned}
+\lambda_{\tiny{FERRY}}(s) &= t_{\tiny{FERRY}} \  \lambda(s)\ g_{\tiny{FERRY}}(s);\\
+\lambda_{\tiny{UNIRM}}(s) &= t_{\tiny{UNIRM}} \  \lambda(s)\ g_{\tiny{UNIRM}}(s);\\
+\lambda_{\tiny{SOCIAL}}(s) &= t_{\tiny{SOCIAL}} \  \lambda(s)\ g_{\tiny{SOCIAL\_??}}(s);\\
+\end{aligned}
+$$
+
+. . . 
+
+Four choices for $g_{\small{SOCIAL}}(s)$:
+
+ - No (constant) detection  $g_{\tiny{SOCIAL\_BASELINE}}(s) = 1$ (benchmark)
+ - Detection based on distance from the coastline $g_{\tiny{SOCIAL\_COAST}}(s)$ 
+ - Detection based on boat intensity $g_{\tiny{SOCIAL\_EMODNET}}(s)$ 
+ - Detection based on sightings  intensity $g_{\tiny{SOCIAL\_ANIMAL}}(s)$ 
+
+## Is the model identifiable?
+
+Low sightings intensity can result from:
+
+  - There are no animals in the area
+  - There are no observer in the area
+  
+- How to solve this?
+  
+   - Gather information about the observation process
+   - Use informative prior to "guide" inference
+   
+
+## Priors and posteriors for the parameters in the detection functions
+
+::::: columns
+::: {.column width="50%"}
+**$g_{\tiny{SOCIAL\_COAST}}(s)$**
+
+![](figs/prior_coastline.png){width=100%}
+:::
+
+::: {.column width="50%"}
+**$g_{\tiny{SOCIAL\_EMODNET}}(s)$**
+
+![](figs/prior_vessel.png){width=100%}
+:::
+::::
+
+
+:::: columns
+::: {.column width="100%" .text-center}
+**$g_{\tiny{SOCIAL\_ANIMAL}}(s)$**
+
+![](figs/prior_animals.png){fig-align="center" width=50%}
+:::
+::::
+
+
+
+# Results
+
+
+
+
+##  Reconstructed intensity surface (Stenella)
+ 
+::::: columns
+::: {.column width="50%"}
+Posterior Median
+![](figs/median1.png)
+:::
+::: {.column width="50%"}
+RWPCI
+![](figs/cv1.png)
+
+$$
+\text{RWPCI} = (Q_3-Q_1)/Q_2
+$$
+:::
+:::::
+
+
+
+
+
+##  Reconstructed intensity surface (Tursiope)
+ 
+::::: columns
+::: {.column width="50%"}
+Posterior Median
+![](figs/median2.png)
+:::
+::: {.column width="50%"}
+RWPCI
+![](figs/cv2.png)
+
+$$
+\text{RWPCI} = (Q_3-Q_1)/Q_2
+$$
+:::
+:::::
+
+
+
+
+
+
+
+
+
+
+# Summary and conclusions
+
+::: {.incremental}
+
+- Complex but very topical problem
+- What can we do:
+    + Model several data sources jointly
+    + Correct for the bias induced by the observation process
+    + Recover known covariate effects 
+    + Estimate intensity surface with associated uncertainty
+    
+ - INLA + `inlabru` give a huge model flexibility....with great power comes great responsibility, models should be carefully considered!
+
+:::
+
+
+
+
+

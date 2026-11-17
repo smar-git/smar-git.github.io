@@ -1,0 +1,489 @@
+---
+title: Bayesian analysis of spatio-temporal patterns of mortality in Italy using the Lee-Carter model
+#institute: "My Awesome Conference"
+#subtitle: A theme inspired by [beamer metropolis theme](https://www.overleaf.com/latex/templates/metropolis-beamer-theme/qzyvdhrntfmr)
+format:
+  revealjs: 
+    html-math-method: mathjax
+    theme: serif
+    smaller: true
+    footer: "Roma, GRASPA 2025"
+  #metropolis-beamer-revealjs: default
+    # theme: style.scss
+header-logo: images/logo.png
+# header-logo-link: "https://posit.co/"
+slide-number: "c/t"
+#toc: true
+#toc-depth: 1
+author:
+  - name: Sara Martino
+    # orcid: 0000-0000-0000-0000
+    # email: author.x@email.com
+    affiliations: NTNU, Trondheim
+  - name: Francesca Fiori
+    # orcid: 0000-0000-0000-0001
+    # email: author.y@email.com
+    affiliations: University of Strathclyde, Glasgow
+  - name: Andrea Riebler
+    affiliations: NTNU, Trondheim
+date: 09/16/2025
+date-format: "MMM D, YYYY"
+bibliography: references.bib
+embed-resources: true
+include-in-header:
+  - text: |
+      <style>
+      #title-slide .title {
+        font-size: 3em;
+      }
+      </style>
+---
+
+# Introduction  
+
+## Italy as a case-study of mortality trends
+
+1. Some of the lowest mortality levels in Europe: life expectancy of 83.4 in 2023.
+2. Marked [ geographical differences]{.alert}, reflecting inequalities in wealth, educational level and employment opportunities.
+3. Slowdown of mortality improvements since 2010.
+
+. . . 
+
+Well documented existence of a gendered geography of mortality in the second half of the 20th century – but surprisingly little attention to the geography of mortality in the 21st century
+
+## Research questions
+
+The study contributes to understandings of geographical inequalities in mortality in the 21st century by asking:
+
+> 1. How has gender- and age-specific mortality evolved over the last two decades?
+> 2. How did mortality by age and gender vary at the provincial level?
+> 3. And have geographical inequalities widened during the slowdown of survival improvement of the 2010s?
+
+
+
+
+## Research questions
+
+The study contributes to understandings of geographical inequalities in mortality in the 21st century by asking:
+
+1. <span class="fragment highlight-current-red" data-fragment-index="1">How has gender- and age-specific mortality evolved over the last two decades?</span>
+
+2. <span class="fragment highlight-current-red" data-fragment-index="1">How did mortality by age and gender vary at the provincial level?</span>
+
+3. <span class="fragment highlight-current-red" data-fragment-index="2">And have geographical inequalities widened during the slowdown of survival improvement of the 2010s?</span>  
+
+<span class="fragment fade-in" data-fragment-index="1">**Model 1**</span>  
+
+<span class="fragment fade-in" data-fragment-index="2">**Model 2**</span>
+
+
+
+# Data
+
+## Data{.smaller}
+
+ISTAT series of  deaths and population counts:
+
+:::::: columns
+::: {.column width="50%"}
+
+- by single year of age
+- separately by gender
+- for each of the 107 Provinces
+- for the period 1999-2019.
+
+
+:::
+
+:::: {.column width="50%"}
+
+![](images/example.png){fig-align="center" width="100%"}
+
+::::
+
+::::::
+
+
+. . .
+
+Good quality registers data – but subject to random variability given the varying (and small) size of the territorial units they refer to.
+
+
+
+# Model
+
+## The Lee Carter Model (with a spatial extension){ auto-animate="true"}
+
+We assume the counts to be Poisson distributed
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \alpha_x + \beta_x\kappa_t + \omega_{sg_x}+ \epsilon_{xts}
+$$
+
+## The Lee Carter Model (with a spatial extension){ auto-animate="true"}
+
+We assume the counts to be Poisson distributed
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \underbrace{\alpha_x + \beta_x\kappa_t}_{1} + \omega_{sg_x} + \epsilon_{xts}
+$$
+1. Traditional Lee-Carter model
+
+  - $\alpha_x$: age profile (Gaussian iid model)
+  - $\kappa_t$:  time effect (RW2 model)
+  - $\beta_x$: age-specific multiplication factor (Gaussian iid model)
+  
+  
+## The Lee Carter Model (with a spatial extension){ auto-animate="true"}
+
+We assume the counts to be Poisson distributed
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \underbrace{{\alpha_x + \beta_x\kappa_t}}_{1} + \underbrace{\omega_{sg_x}}_{2} + \epsilon_{xts}
+$$
+1. Traditional Lee-Carter model
+
+2. Spatial effect: allowed to vary over 10 different age classes (ICAR model for each age class)
+
+## The Lee Carter Model (with a spatial extension){ auto-animate="true"}
+
+We assume the counts to be Poisson distributed
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \underbrace{\alpha_x + \beta_x\kappa_t}_{1} + \underbrace{\omega_{sg_x}}_{2} + \underbrace{\epsilon_{xts}}_{3}
+$$
+
+1. Traditional Lee-Carter model
+
+2. Spatial effect: allowed to vary for 10 different age classes
+
+3. iid effect to account for overdispersion
+
+## The Lee-Carter model - Priors and constraints{ auto-animate="true"}
+
+- We model males and females separately 
+
+## The Lee-Carter model - Priors and constraints{ auto-animate="true"}
+
+- We model males and females separately 
+- The model is over-parametrised and need some constraint to be identifiable
+
+  - $\sum_x\alpha_x = 0$ 
+  - $\sum_x\beta_x = 1$
+  - $\sum_s\omega_{sg_x} = 0$ for every age class $g_x$
+
+
+## The Lee-Carter model - Priors and constraints{ auto-animate="true"}
+
+- We model males and females separately 
+- The model is over-parametrised and need some constraint to be identifiable
+- Prior for model parameters
+
+  - We use PC-priors for all precision parameters.
+  
+## A second model...
+
+$$
+Y_{xts}|\lambda_{xts}\sim\text{Poisson}(E_{xts}e^{\lambda_{xts}})
+$$
+with
+$$
+\lambda_{xts} = \alpha_x + \beta_x\kappa_t + \omega_{s g_x p_t}+ \epsilon_{xts}
+$$
+  with 
+  
+$$
+p_t = \left\{
+\begin{aligned}
+1 & \text{ for years 2002-2010}\\
+2 & \text{ for years 2011-2019}\\
+\end{aligned}
+\right.
+$$
+
+# Inference
+
+
+## Inference using `inlabru`
+
+- The Lee-Carter model does not fit the INLA framework because of the multiplicative product $\beta_x\kappa_t$, which makes the linear predictor $\lambda_{xts}$ non-Gaussian
+
+$$
+\begin{aligned}
+\lambda_{xts} & = \alpha_x + \beta_x\kappa_t + \omega_{sg_x} + \epsilon_{xts} = \tilde{\eta}(\mathbf{u})\\
+\mathbf{u} & = \{\alpha, \beta, \kappa, \omega,\epsilon\}\sim\mathcal{N}(\mathbf{0},\mathbf{Q}^{-1})
+\end{aligned}
+$$
+
+
+
+. . . 
+
+
+- We use the iterative procedure implemented in the `inlabru` package to solve the inferential problem
+
+- In practice one linearizes the problem using a first order Taylor expansion and iteratively applies INLA until convergence.
+
+
+
+
+# Results
+
+
+
+
+
+## Mortality over time by age and gender
+
+
+::: { layout-ncol=2}
+
+![Time effect](images/Time_effect_fig1.png)
+
+![Age-specific multiplication factor ](images/Age_effect_fig2.png)
+
+
+:::
+
+::: {.notes}
+
+
+The graph on the left shows the estimated temporal trend. 
+Mortality rates have been decreasing over time for both genders, but at a faster pace for men than for women. 
+Against the overall declining pattern, we observe some evidence of a slowdown in the decline of mortality, particularly after 2012. 
+
+
+The graph on the right shows the estimated age-effect.
+The reduction of mortality rates has been more pronounced for younger age-classes than it is for individuals in their sixties and seventies. 
+:::
+
+
+## Geographical variation in mortality by age and gender over the whole time period
+
+
+![](images/spatial_effect_model1.png)
+
+::: {.notes}
+
+The maps above show the estimates of mean mortality rates by age class, gender.
+Provinces in blu indicate lower  than average mortality rates, and provinces in red indicate higher than average moratlity rates.
+
+For both gender we observe a marked North/South divide for child mortality.
+
+There is also evidence of geographical variation in mortality rates between age 30 and 80. for both gender.
+For women the disadvantage is mainly concentrated in the southern provinces of Campania Calabria and Sicilia, while for men it extends to the centre south.
+
+After age 80, we observe comparatively (compared to younger ages) less variability across provinces for both gender – although we should highlight the existence of a Southern disadvantage for women but not for men.
+
+
+:::
+
+
+## Widening geographical inequalities over time - Females
+
+![](images/female_model2.png)
+
+::: {.notes}
+NOTE:: for the extreme classes the variance is high!
+I think we cannot show all maps – so I suggest we focus on these – leaving the extreme classes out.
+But we can say while inequalities seem to have reduced for the younger classes, and the very old – which are not shown here – the overall pattern is that of greater variation of mortality rates across the Italian Provinces in the second decade as compared to the first.
+This is particularly evident for women in their 50s, 60s and 70s – for whom mortality rates are now significantly lower than the average in the Centre-North but higher than average in the Centre South.
+:::
+
+
+## Widening geographical inequalities over time - Males
+
+![](images/male_model2.png)
+
+::: {.notes}
+
+For men, while geographical inequalities in mortality  have reduced for children under 10, and older adults above 80 – the overall pattern is that of greater variation of mortality rates in the second decade.
+
+However, inequalities are more manifest for men in  their 30s, 40s and 50s, so at younger ages compared to women. The geography of inequality is also a little different with areas of higher than average mortality also present in the North-West.
+This age, gender and geographical patterning suggest that different underlying factors may be at play, and a different geography by causes of death.
+
+:::
+
+## Concluding remarks
+
+- Fine geographical analyses are crucial to understand current trends, and anticipate future ones.
+
+- We demonstrated the value of a Bayesian framework, and the advantage of using inlabru, for estimating age and gender specific mortality at the provincial level.
+
+- Results indicate a widening of geographical inequalities in the most recent decade, particularly for:
+
+  - Women aged between 50 and 80
+  - Men aged between 30 and 60
+
+
+# Future Work
+
+## Future work
+
+- Decomposing mortality by (large) causes of death.
+
+-  Investigating socio-economic inequalities through linkages to individual characteristics from census.
+
+- Investigating contextual underlying factors that may be holding back progress for some.
+
+- Forecasting future trends for small areas and/or population groups
+
+::: {.notes}
+
+Future applications could:
+
+ - Further decompose mortality rates by main cause of death.
+
+- Add socio-economic or environmental contextual variables – to gain insights on the underlying factors responsible for such variation and that that may be holding back progress for some.
+
+- Leverage record linkages between events data registers and census data, to include information on individual characteristics and explore the existence of geographical inequalities across population sub-groups
+
+:::
+
+# Thank you!
+
+<!-- ### Alert and Example Inline style -->
+
+<!-- To emphasize specific words or text, you can: -->
+
+<!-- - Use the default `.alert` class, e.g. [important note]{.alert}. -->
+<!-- - Use the default `.example` class e.g. [For example, look at this text]{.example} -->
+
+<!-- ## Components -->
+
+<!-- ### Custom Inline Color Attributes -->
+
+<!-- - Use inline `color` and `bg` attribute for custom color and background color, -->
+<!--     - `[colored text]{color="#2a74f5"}` produce [colored text]{color="#2a74f5"} -->
+<!--     - `[text with background color]{bg="#f5e347"}` produce [text with background color]{bg="#f5e347"} -->
+<!--     - `[colored text with background]{color="#2a74f5" bg="#f5e347"}` produce [colored text]{color="#2a74f5" bg="#f5e347"} -->
+<!-- - [Note that, when using inline attributes, DO NOT PUT SPACE on either side of equal (`=`) sign, that, write like `color="#2a74f5"`, instead of `color = "#2a74f5"`]{.alert} -->
+
+<!-- ## Components -->
+
+<!-- ### Blockquotes -->
+
+<!-- > Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam vel rhoncus ante. Donec vitae euismod nibh. In ultrices vestibulum erat, non maximus orci elementum in. Ut eget erat et felis consequat volutpat. Donec ac iaculis justo. Phasellus vitae mi tempor leo scelerisque consequat sed at nibh. -->
+
+<!-- ## Components -->
+
+<!-- ### Citations -->
+
+<!-- 1. @R-knitr -->
+
+<!-- 2. @R-rmarkdown -->
+
+<!-- 3. @R-quarto -->
+
+<!-- # Callout Blocks -->
+
+<!-- ## Custom Blocks -->
+
+<!-- There are three custom blocks that you can use. Create them using `.callout` class in a div (`:::`) and specify the type. -->
+
+<!-- - For default block, use `type='default'` -->
+
+<!-- - For alert block, use `type='alert'` -->
+
+<!-- - For example block, use `type='example'` -->
+
+<!-- ## Default block -->
+
+<!-- ```{.markdown} -->
+<!-- ::: {.callout type='default'} -->
+<!-- ## Default block -->
+
+<!-- This is a default block -->
+<!-- ::: -->
+<!-- ``` -->
+
+<!-- renders to, -->
+
+<!-- ::: {.callout type='default'} -->
+<!-- ## Default block -->
+
+<!-- This is a default block -->
+<!-- ::: -->
+
+<!-- ## Alert Block -->
+
+<!-- ```{.markdown} -->
+<!-- ::: {.callout type='alert'} -->
+<!-- ## Alert Block -->
+
+<!-- This is a alert block -->
+<!-- ::: -->
+<!-- ``` -->
+
+<!-- renders to, -->
+
+<!-- ::: {.callout type='alert'} -->
+<!-- ## Alert Block -->
+
+<!-- This is a alert block -->
+<!-- ::: -->
+
+
+<!-- ## Example Block -->
+
+<!-- ```{.markdown} -->
+<!-- ::: {.callout type='example'} -->
+<!-- ## Example Block -->
+
+<!-- This is a example block -->
+<!-- ::: -->
+<!-- ``` -->
+
+<!-- renders to, -->
+
+<!-- ::: {.callout type='example'} -->
+<!-- ## Example Block -->
+
+<!-- This is a example block -->
+<!-- ::: -->
+
+
+
+<!-- ## Tables -->
+
+<!-- | fruit  | price  | -->
+<!-- |--------|--------| -->
+<!-- | apple  | 2.05   | -->
+<!-- | pear   | 1.37   | -->
+<!-- | orange | 3.09   | -->
+
+<!-- : Fruit prices {#tbl-markdown tbl-colwidths="[75,25]"} -->
+
+<!-- @tbl-markdown is created using markdown. -->
+
+<!-- ## Tables -->
+
+<!-- ```{r} -->
+<!-- #| label: tbl-co2 -->
+<!-- #| tbl-cap: Carbon Dioxide Uptake in Grass Plants (Data from R) -->
+<!-- knitr::kable(head(CO2)) -->
+<!-- ``` -->
+
+<!-- For details of @tbl-co2, check by running `?CO2` in R console. -->
+
+<!-- ## Images -->
+
+<!-- ![Random Image from Picsum](images/picsum.png) -->
+
+<!-- ## References -->
+
+<!-- ::: {#refs} -->
+<!-- ::: -->
+

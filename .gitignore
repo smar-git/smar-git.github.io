@@ -4,3 +4,9 @@ _site/
 
 /.quarto/
 **/*.quarto_ipynb
+.Rproj.user
+.positai
+
+
+# Ignore local extra docs
+EXTRA_DOCS/
