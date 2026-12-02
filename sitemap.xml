@@ -2,50 +2,54 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://smar-git.github.io/about.html</loc>
-    <lastmod>2026-05-16T15:01:19.941Z</lastmod>
+    <lastmod>2026-05-16T15:01:19.000Z</lastmod>
   </url>
   <url>
     <loc>https://smar-git.github.io/index.html</loc>
-    <lastmod>2026-05-16T17:16:28.107Z</lastmod>
+    <lastmod>2026-06-08T22:31:43.000Z</lastmod>
   </url>
   <url>
-    <loc>https://smar-git.github.io/talks/2026/2026_Zaragoza/index.html</loc>
-    <lastmod>2026-06-08T22:13:36.444Z</lastmod>
-  </url>
-  <url>
-    <loc>https://smar-git.github.io/talks/2026/2026_Valencia_workshop/index.html</loc>
-    <lastmod>2026-05-27T14:35:05.924Z</lastmod>
-  </url>
-  <url>
-    <loc>https://smar-git.github.io/talks/2025/GRASPA/index.html</loc>
-    <lastmod>2025-09-12T05:13:06.562Z</lastmod>
-  </url>
-  <url>
-    <loc>https://smar-git.github.io/talks/2025/Glasgow/index.html</loc>
-    <lastmod>2025-09-21T19:18:33.123Z</lastmod>
-  </url>
-  <url>
-    <loc>https://smar-git.github.io/inlabru_courses.html</loc>
-    <lastmod>2026-05-18T13:09:34.431Z</lastmod>
-  </url>
-  <url>
-    <loc>https://smar-git.github.io/talks/2025/GRASPA/LICENSE.html</loc>
-    <lastmod>2025-08-04T07:15:29.361Z</lastmod>
-  </url>
-  <url>
-    <loc>https://smar-git.github.io/talks/index.html</loc>
-    <lastmod>2026-06-01T15:26:18.428Z</lastmod>
+    <loc>https://smar-git.github.io/talks/2026/2026_Helsinki/index.html</loc>
+    <lastmod>2026-12-02T19:48:23.311Z</lastmod>
   </url>
   <url>
     <loc>https://smar-git.github.io/talks/2026/2026_Valencia_January/index.html</loc>
-    <lastmod>2026-01-12T14:04:44.376Z</lastmod>
+    <lastmod>2026-01-12T14:04:44.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/talks/index.html</loc>
+    <lastmod>2026-11-26T08:29:41.772Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/talks/2025/GRASPA/LICENSE.html</loc>
+    <lastmod>2025-08-04T07:15:29.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/inlabru_courses.html</loc>
+    <lastmod>2026-05-18T13:09:34.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/talks/2025/Glasgow/index.html</loc>
+    <lastmod>2025-09-21T19:18:33.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/talks/2025/GRASPA/index.html</loc>
+    <lastmod>2025-09-12T05:13:06.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/talks/2026/2026_Valencia_workshop/index.html</loc>
+    <lastmod>2026-05-27T14:35:05.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://smar-git.github.io/talks/2026/2026_Zaragoza/index.html</loc>
+    <lastmod>2026-11-17T14:25:59.799Z</lastmod>
   </url>
   <url>
     <loc>https://smar-git.github.io/talks/2026/2026-my-first-talk/index.html</loc>
-    <lastmod>2026-05-18T09:29:57.007Z</lastmod>
+    <lastmod>2026-05-18T09:29:57.000Z</lastmod>
   </url>
   <url>
     <loc>https://smar-git.github.io/publications.html</loc>
-    <lastmod>2026-05-16T21:31:33.277Z</lastmod>
+    <lastmod>2026-05-16T21:31:33.000Z</lastmod>
   </url>
 </urlset>
