@@ -1,7 +1,7 @@
 ---
 title: "A Spatial Tale of Two Dolphin Species and Many Data Sources"
 from: markdown+emoji
-subtitle: "Valencia - January 20, 2026" 
+subtitle: "Helsinki - December 3rd  2026" 
 format:
   revealjs:
     margin: 0
@@ -97,17 +97,34 @@ shape_interest = read_sf("shape_interest/shape_interest.shp")
 
 ```
 
-## Trondheim and NTNU
+## About me{.smaller}
 
-![](photos/map1.png)
+:::: {.columns}
 
-## Trondheim and NTNU
-
-![](photos/map.png)
-
-## Trondheim and NTNU
-
+::: {.column width="40%"}
+![](photos/map1.png){style="margin-bottom:0.2em;"}
 ![](photos/photo-collage.png)
+:::
+
+::: {.column width="60%"}
+
+Main Interests:
+
+- Bayesian statistics
+- Spatial and spatio-temporal modeling
+- Computational methods for latent Gaussian models (particularly R-INLA)
+- Spatial extremes
+- Several applications 
+  - environmental science
+  - ecology
+  - epidemiology
+  - social science
+
+:::
+
+::::
+
+
 
 # Introduction
 
@@ -784,16 +801,16 @@ Low sightings intensity can result from:
 ## Priors and posteriors for the parameters in the detection functions
 
 ::::: columns
-::: {.column width="50%"}
+::: {.column width="40%"}
 **$g_{\tiny{SOCIAL\_COAST}}(s)$**
 
-![](figs/prior_coastline.png){width=100%}
+![](figs/prior_coastline.png){width=80%}
 :::
 
-::: {.column width="50%"}
+::: {.column width="40%"}
 **$g_{\tiny{SOCIAL\_EMODNET}}(s)$**
 
-![](figs/prior_vessel.png){width=100%}
+![](figs/prior_vessel.png){width=80%}
 :::
 ::::
 
@@ -856,6 +873,15 @@ $$
 
 
 
+# How about model evaluation?
+
+- In general it is hard for Point Processes
+
+  - Recent development on CV for PP
+  - but hard when you want to account for biases (as in this case)
+
+- Model evaluation is very much a research topic!
+  
 
 
 
